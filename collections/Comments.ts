@@ -1,6 +1,7 @@
 // src/collections/Comments.ts
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '@/lib/auth-utils';
+import { isAdminUser } from '@/lib/auth-utils'
+import type { User } from '@/payload-types'
 
 export const Comments: CollectionConfig = {
   slug: 'comments',
@@ -14,9 +15,13 @@ export const Comments: CollectionConfig = {
     update: ({ req: { user } }) => !!user,
     delete: ({ req: { user } }) => {
       if (!user) return false
-      if (isAdmin(user)) return true;
+    
+      if (isAdminUser(user as User)) return true
+    
       return {
-        user: { equals: user.id },
+        user: {
+          equals: user.id,
+        },
       }
     },
   },

@@ -1,7 +1,7 @@
 // src/collections/Notifications.ts
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '@/lib/auth-utils';
-
+import { isAdminUser } from '@/lib/auth-utils'
+import type { User } from '@/payload-types'
 
 export const Notifications: CollectionConfig = {
   slug: 'notifications',
@@ -9,24 +9,49 @@ export const Notifications: CollectionConfig = {
     useAsTitle: 'type',
     defaultColumns: ['type', 'issuer', 'recipient', 'read', 'createdAt'],
   },
+
   access: {
     read: ({ req: { user } }) => {
-      if (!user) return false;
-      if (isAdmin(user)) return true;
-      return { recipient: { equals: user.id } };
+      if (!user) return false
+  
+      if (isAdminUser(user as User)) return true
+  
+      return {
+        recipient: {
+          equals: user.id,
+        },
+      }
     },
-    create: ({ req: { user } }) => isAdmin(user),
+  
+    create: ({ req: { user } }) => {
+      return isAdminUser(user as User | null)
+    },
+  
     update: ({ req: { user } }) => {
-      if (!user) return false;
-      if (isAdmin(user)) return true;
-      return { recipient: { equals: user.id } };
+      if (!user) return false
+  
+      if (isAdminUser(user as User)) return true
+  
+      return {
+        recipient: {
+          equals: user.id,
+        },
+      }
     },
+  
     delete: ({ req: { user } }) => {
-      if (!user) return false;
-      if (isAdmin(user)) return true;
-      return { recipient: { equals: user.id } };
+      if (!user) return false
+  
+      if (isAdminUser(user as User)) return true
+  
+      return {
+        recipient: {
+          equals: user.id,
+        },
+      }
     },
   },
+  
   fields: [
     {
       name: 'type',

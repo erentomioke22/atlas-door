@@ -4,6 +4,7 @@ import SearchResultsPage from '@/components/searchResultsPage';
 import { getPayload } from 'payload';
 import configPromise from '@payload-config';
 import type { PostLite, ProductLite } from '@/lib/types';
+import { mapProduct } from '@/lib/productMapper';
 
 export const metadata: Metadata = {
   title: 'جستجو | اطلس در',
@@ -45,7 +46,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
     }),
     payload.find({
       collection: 'products',
-      where: { name: { like: q } },
+      where: { title: { like: q } },
       limit: 20,
       depth: 2,
     }),
@@ -76,48 +77,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
     })),
   }));
 
-  const products: ProductLite[] = productsRes.docs.map((p: any) => {
-    const images = (p.images || [])
-      .map((row: any) => mediaUrl(row?.image))
-      .filter(Boolean) as string[];
-
-    return {
-      id: String(p.id),
-      name: p.name,
-      slug: p.slug,
-      desc: p.desc ?? '',
-      content: p.content,
-      images,
-      mainImage: images[0] || '',
-      category: p.category
-        ? { id: String(p.category.id), title: p.category.title, slug: p.category.slug }
-        : undefined,
-      sellerId: p.seller ? String(p.seller.id ?? p.seller) : undefined,
-      seller: p.seller && typeof p.seller === 'object'
-        ? {
-            id: String(p.seller.id),
-            name: p.seller.name ?? p.seller.displayName ?? 'فروشنده',
-            image: mediaUrl(p.seller.image) ?? null,
-          }
-        : undefined,
-      colors: (p.colors || []).map((c: any) => ({
-        id: c.id ? String(c.id) : undefined,
-        color: c.color,
-        hexCode: c.hexCode,
-        price: Number(c.price) || 0,
-        discount: c.discount ?? 0,
-        stock: c.stock ?? 0,
-        stocks: c.stock ?? 0,
-        name: c.color,
-        status: (c.stock ?? 0) > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
-      })),
-      material: p.material,
-      dimensions: p.dimensions,
-      assemblyRequired: p.assemblyRequired,
-      createdAt: p.createdAt,
-      updatedAt: p.updatedAt,
-    };
-  });
+  const products: ProductLite[] = productsRes.docs.map(mapProduct);
 
   return (
     <SearchResultsPage

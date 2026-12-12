@@ -4,6 +4,7 @@ import config from '@payload-config'
 import { renderToStream } from '@react-pdf/renderer'
 import { InvoicePDF } from '@/lib/InvoicePDF'
 import React from 'react'
+import type { DocumentProps } from '@react-pdf/renderer'
 
 export const runtime = 'nodejs' // مهم: react-pdf در لبه اجرا نمی‌شود
 
@@ -23,9 +24,8 @@ export async function GET(
     return new NextResponse('فاکتور پیدا نشد', { status: 404 })
   }
 
-  const stream = await renderToStream(
-    React.createElement(InvoicePDF, { invoice: invoice as any })
-  )
+  const element = React.createElement(InvoicePDF, { data: invoice as any }) as React.ReactElement<DocumentProps>
+  const stream = await renderToStream(element)
 
   return new NextResponse(stream as unknown as ReadableStream, {
     headers: {
