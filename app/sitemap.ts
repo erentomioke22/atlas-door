@@ -44,8 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: 'privacy-policy', priority: 0.3 },
     { path: 'posts', priority: 0.8 },
     { path: 'products', priority: 0.9 },
-    { path: 'bag', priority: 0.5 },
-    { path: 'orders', priority: 0.5 },
   ] as const;
 
   const routeEntries: MetadataRoute.Sitemap = routes.map((route) => ({

@@ -9,7 +9,8 @@ import type {
   TagLite,
 } from '@/lib/types';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 // helper: media → string url
 function mediaUrl(media: any): string | undefined {
