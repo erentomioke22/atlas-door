@@ -68,11 +68,15 @@ export async function GET(req: NextRequest) {
 
       limits.products > 0
         ? payload.find({
-            collection: 'products',
-            where: { name: { like: q } },
-            limit: limits.products,
-            depth: 2,
-          })
+          collection: 'products',
+          where: {
+            title: {
+              like: q,
+            },
+          },
+          limit: limits.products,
+          depth: 2,
+        })
         : null,
 
       limits.categories > 0
@@ -94,7 +98,7 @@ export async function GET(req: NextRequest) {
         : null,
 
       payload.count({ collection: 'posts', where: { title: { like: q } } }),
-      payload.count({ collection: 'products', where: { name: { like: q } } }),
+      payload.count({ collection: 'products', where: { title: { like: q } } }),
       payload.count({ collection: 'categories', where: { title: { like: q } } }),
       payload.count({ collection: 'tags', where: { name: { like: q } } }),
     ]);
@@ -126,51 +130,47 @@ export async function GET(req: NextRequest) {
     }));
 
     const products: ProductLite[] = (productsRes?.docs || []).map((p: any) => {
-      const images = (p.images || [])
+      // استخراج تصاویر گالری
+      const images = (p.gallery || [])
         .map((row: any) => mediaUrl(row?.image))
-        .filter(Boolean) as string[];
-
+        .filter(Boolean) as string[]
+    
       return {
         id: String(p.id),
-        name: p.name,
+    
+        // نام محصول در مدل فعلی title است
+        title: p.title,
+    
         slug: p.slug,
         desc: p.desc ?? '',
         content: p.content,
-        images,
+    
+        // اولین تصویر گالری به عنوان تصویر اصلی
         mainImage: images[0] || '',
+    
         category: p.category
           ? {
-              id: String(p.category.id),
+              id: String(p.category.id ?? p.category),
               title: p.category.title,
               slug: p.category.slug,
             }
           : undefined,
-        sellerId: p.seller ? String(p.seller.id ?? p.seller) : undefined,
-        seller: p.seller && typeof p.seller === 'object'
-          ? {
-              id: String(p.seller.id),
-              name: p.seller.name ?? p.seller.displayName ?? 'فروشنده',
-              image: mediaUrl(p.seller.image) ?? null,
-            }
-          : undefined,
-        colors: (p.colors || []).map((c: any) => ({
-          id: c.id ? String(c.id) : undefined,
-          color: c.color,
-          hexCode: c.hexCode,
-          price: Number(c.price) || 0,
-          discount: c.discount ?? 0,
-          stock: c.stock ?? 0,
-          stocks: c.stock ?? 0,
-          name: c.color,
-          status: (c.stock ?? 0) > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
-        })),
+    
         material: p.material,
         dimensions: p.dimensions,
         assemblyRequired: p.assemblyRequired,
+        enableVariants: p.enableVariants,
+    
+        // قیمت محصول در صورت وجود
+        priceInIRR: p.priceInIRR ?? null,
+    
+        // اطلاعات واریانت‌ها
+        variants: p.variants ?? [],
+    
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
-      };
-    });
+      }
+    })
 
     const categories: CategoryLite[] = (categoriesRes?.docs || []).map((c: any) => ({
       id: String(c.id),

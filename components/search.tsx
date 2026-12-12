@@ -19,23 +19,24 @@ interface SearchProps {
 }
 
 export default function Search({ session }: SearchProps) {
-  const [shouldClose, setShouldClose] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <Offcanvas
-      title={<BiSearchAlt />}
-      btnStyle="bg-lcard dark:bg-dcard  text-lg p-2 rounded-lg "
-      position="top-0 right-0"
-      size="h-screen max-w-full w-96 border-l-2 border-l-lcard dark:border-l-dcard"
-      openTransition="translate-x-0"
-      closeTransition="translate-x-full"
-      onClose={shouldClose}
+    // onOpenChange={setIsOpen}
+    title={<BiSearchAlt />}
+    btnStyle="bg-lcard dark:bg-dcard text-lg p-2 rounded-lg"
+    position="top-0 right-0"
+    size="h-screen max-w-full w-96 border-l-2 border-l-lcard dark:border-l-dcard"
+    openTransition="translate-x-0"
+    closeTransition="translate-x-full"
+    onClose={isOpen}
     >
-      <div className=" flex justify-between">
-        <h1 className="text-xl ">جستجو</h1>
-
+      <div className="flex justify-between">
+        <h1 className="text-xl">جستجو</h1>
+  
         <Button
-          onClick={() => setShouldClose(!shouldClose)}
+          onClick={() => setIsOpen(!isOpen)}
           type="button"
           variant="close"
           title="close button"
@@ -43,14 +44,14 @@ export default function Search({ session }: SearchProps) {
           <IoClose />
         </Button>
       </div>
+  
       <SearchContent
         session={session}
-        onClose={() => setShouldClose((prev) => !prev)}
+        onClose={() => setIsOpen(false)}
       />
     </Offcanvas>
-  );
+  )
 }
-
 // ============================================================
 // SearchContent - محتوای داخل Offcanvas
 // ============================================================
@@ -212,30 +213,43 @@ function SearchContent({ session, onClose }: SearchContentProps) {
           <div className="divide-y divide-lcard dark:divide-dcard">
             {/* محصولات */}
             {(activeTab === "all" || activeTab === "products") &&
-  data.results.products.map((product) => (
-    <SearchResultItem
-      key={product.id}                          // ← تغییر
-      href={`/products/${product.slug}`}
-      title={product.name}
-      subtitle={product.seller?.name || "فروشنده"}
-      image={
-        typeof product.images?.[0] === 'string'
-          ? product.images[0]
-          : product.images?.[0]?.url
-      }
-      badge="محصول"
-      badgeColor="text-blue-500"
-      query={query}
-      onClose={onClose}
-      extra={
-        product.colors?.[0] && (
-          <span className="text-xs text-darkgreen">
-            {formatPriceFa(product.colors[0].price)} تومان
-          </span>
-        )
-      }
-    />
-  ))}
+  data.results.products.map((product) => {
+    const variants = Array.isArray(product.variants)
+      ? product.variants
+      : product.variants?.docs ?? []
+
+    const firstVariant = variants[0]
+
+    const price =
+      firstVariant?.priceInIRR ??
+      product.priceInIRR
+
+    const categoryTitle =
+      typeof product.category === 'object' && product.category
+        ? product.category.title
+        : 'محصول'
+
+    return (
+      <SearchResultItem
+        key={product.id}
+        href={`/products/${product.slug}`}
+        title={product.title}
+        subtitle={categoryTitle}
+        image={product.mainImage}
+        badge="محصول"
+        badgeColor="text-blue-500"
+        query={query}
+        onClose={onClose}
+        extra={
+          price != null ? (
+            <span className="text-xs text-darkgreen">
+              {formatPriceFa(price)} تومان
+            </span>
+          ) : undefined
+        }
+      />
+    )
+  })}
 
             {/* پست‌ها */}
             {(activeTab === "all" || activeTab === "posts") &&
@@ -384,19 +398,22 @@ function SearchResultItem({
   );
 }
 
-// ============================================================
-// HighlightText
-// ============================================================
-function HighlightText({ text, query }: { text: string; query: string }) {
-  if (!query || query.length < 2) return <>{text}</>;
+function HighlightText({
+  text,
+  query,
+}: {
+  text: string
+  query: string
+}) {
+  if (!query || query.length < 2) return <>{text}</>
 
-  const regex = new RegExp(`(${escapeRegex(query)})`, "gi");
-  const parts = text.split(regex);
+  const regex = new RegExp(`(${escapeRegex(query)})`, 'gi')
+  const parts = text.split(regex)
 
   return (
     <>
       {parts.map((part, i) =>
-        regex.test(part) ? (
+        part.toLowerCase().includes(query.toLowerCase()) ? (
           <mark
             key={i}
             className="bg-yellow-200 dark:bg-yellow-700/50 text-inherit rounded px-0.5"
@@ -408,7 +425,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
         ),
       )}
     </>
-  );
+  )
 }
 
 function escapeRegex(str: string) {

@@ -89,3 +89,7 @@ export function getProductPriceRange(colors: any[]): { min: number; max: number 
     max: Math.max(...prices),
   };
 }
+
+// export function formatPrice(price: number): string {
+//   return `${Math.round(price).toLocaleString('fa-IR')} تومان`
+// }

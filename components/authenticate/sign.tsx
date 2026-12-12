@@ -12,6 +12,8 @@ import { Button } from "../ui/button";
 import { authClient } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { useEcommerce } from '@payloadcms/plugin-ecommerce/client/react'
+
 
 type ShowState = "login" | "register" | "password";
 
@@ -29,6 +31,7 @@ const Sign: React.FC<SignProps> = ({ title, commentStyle, session }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
+  // const { onLogin } = useEcommerce()
 
   async function handleSocialSignIn(
     provider: "google" | "github" | "linkedin" | "twitter",
@@ -41,11 +44,16 @@ const Sign: React.FC<SignProps> = ({ title, commentStyle, session }) => {
       callbackURL: redirect ?? "/",
     });
 
+    
     setLoading(false);
-
     if (error) {
       setError(error.message || "Something went wrong");
       toast.error(error.message || "مشکلی در برقراری ارتباط بوجود آمده");
+    }
+    else {
+      // await onLogin()
+      toast.success("ورود با موفقیت انجام شد");
+      router.refresh();
     }
   }
 

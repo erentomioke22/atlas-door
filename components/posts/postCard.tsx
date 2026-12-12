@@ -68,7 +68,9 @@ export default function PostCard({ post }: PostCardProps) {
             <div className="h-9 w-9 rounded-lg bg-linear-to-tr from-redorange to-yellow" />
           )}
           <div className="flex flex-col truncate">
+            <div>
             <p className="truncate capitalize">{post.author?.displayName || 'ناشناس'}</p>
+            </div>
             <p className="text-neutral-500 dark:text-neutral-400 truncate">
               {formattedDate}
             </p>

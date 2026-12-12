@@ -11,6 +11,9 @@ import Navbar from "@/components/Navbar"
 import Footer from '@/components/footer';
 import { getServerSession } from "@/lib/get-session";
 import type { ServerSession } from '@/lib/get-session';
+import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
+import { StoreProvider } from "@/context/StoreProvider";
+
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
@@ -88,7 +91,7 @@ interface JsonLd {
 export default async function Layout({ children }: LayoutProps) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://default-url.com";
   const session : ServerSession = await getServerSession();
-  
+
   const jsonLd: JsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -104,8 +107,7 @@ export default async function Layout({ children }: LayoutProps) {
   // <meta name="enamad" content="22538924" />
 
   return (
-    <html lang="fa" suppressHydrationWarning
-    >
+    <html lang="fa" suppressHydrationWarning data-scroll-behavior="smooth">
       <body
         suppressHydrationWarning
         className={`${inter.variable} ${rubik.variable} ${blanka.variable} font-rubik bg-white text-[#1f2937] dark:bg-black dark:text-white`}
@@ -125,13 +127,15 @@ export default async function Layout({ children }: LayoutProps) {
             disableTransitionOnChange
           >
             <ReactQueryProvider>
-              <Navbar session={session} />
-  
-              <div className="min-h-screen pt-28">
-                {children}
-              </div>
-  
-              <Footer />
+            <StoreProvider>
+               <Navbar session={session} />
+             
+               <div className="min-h-screen pt-28">
+                 {children}
+               </div>
+             
+               <Footer />
+             </StoreProvider>
             </ReactQueryProvider>
           </ThemeProvider>
   

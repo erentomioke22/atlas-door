@@ -1,9 +1,12 @@
 // lib/payload/queries.ts
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import type { PostLite, TagLite } from '@/lib/types'
+import type { PostLite, TagLite , ProductLite,CategoryLite } from '@/lib/types'
 import type { Where } from 'payload'
 import { unstable_cache } from 'next/cache'
+
+
+ 
 
 async function getPayloadClient() {
   return await getPayload({ config });
@@ -259,110 +262,102 @@ export const getPostsListData = unstable_cache(
 
 
 
-// ====== ۶. کوئری محصولات با پیجینیشن و فیلتر ======
-export async function getProductsList({
-  category,
-  start = 0,
-  limit = 12,
-}: {
-  category?: string;
-  start?: number;
-  limit?: number;
-}) {
-  const payload = await getPayloadClient();
+// lib/payload/queries.ts (بخش محصول)
 
-  const where: any = {
-    slug: { exists: true },
-  };
-
-  if (category && category !== '') {
-    where['category.slug'] = { equals: category };
-  }
-
-  const result = await payload.find({
-    collection: 'products',
-    limit,
-    page: Math.floor(start / limit) + 1,
-    sort: '-createdAt',
-    depth: 2,
-    where,
-  });
-
-  return result.docs;
-}
-
-export async function getProductsTotalCount({ category }: { category?: string }) {
-  const payload = await getPayloadClient();
-
-  const where: any = {
-    slug: { exists: true },
-  };
-
-  if (category && category !== '') {
-    where['category.slug'] = { equals: category };
-  }
-
-  const result = await payload.count({
-    collection: 'products',
-    where,
-  });
-
-  return result.totalDocs;
-}
-
-// ====== ۷. کوئری تمام دسته‌بندی‌ها ======
-export async function getAllCategories() {
-  const payload = await getPayloadClient();
-
-  const categories = await payload.find({
-    collection: 'categories',
-    limit: 1000,
-    sort: 'title',
-    depth: 1,
-  });
-
-  const withCounts = await Promise.all(
-    categories.docs.map(async (cat) => {
-      const countResult = await payload.count({
-        collection: 'products',
-        where: {
-          'category.id': { equals: cat.id },
-        },
-      });
-      return { ...cat, count: countResult.totalDocs };
-    }),
-  );
-
-  return withCounts;
-}
-
-// ====== ۸. کوئری صفحه جزئیات محصول ======
 export async function getSingleProduct(slug: string) {
   const payload = await getPayloadClient();
+  const decodedSlug = decodeURIComponent(slug).trim();
 
-  const result = await payload.find({
-    collection: 'products',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 3,
-  });
-
-  const product = result.docs[0];
-  if (!product) return null;
-
-  const categoryId =
-    typeof product.category === 'object' ? product.category?.id : product.category;
-
-  const related = await payload.find({
+  // ====== ۱. جستجوی دقیق ======
+  let result = await payload.find({
     collection: 'products',
     where: {
-      slug: { not_equals: slug },
-      ...(categoryId ? { 'category.id': { equals: categoryId } } : {}),
+      and: [
+        { slug: { equals: slug } },
+        { _status: { equals: 'published' } },
+      ],
     },
-    limit: 6,
-    sort: '-createdAt',
-    depth: 2,
+    limit: 1,
+    depth: 3, 
+    overrideAccess: true,
   });
+
+  // ====== ۲. fallback با like ======
+  if (result.docs.length === 0) {
+    console.log('⚠️ exact match failed for product, trying like...');
+    result = await payload.find({
+      collection: 'products',
+      where: { slug: { like: decodedSlug } },
+      limit: 1,
+      depth: 3,
+    });
+  }
+
+  // ====== ۳. fallback نهایی ======
+  if (result.docs.length === 0 && decodedSlug.includes(' ')) {
+    const noSpaceSlug = decodedSlug.replace(/\s+/g, ' ');
+    result = await payload.find({
+      collection: 'products',
+      where: { slug: { like: noSpaceSlug } },
+      limit: 1,
+      depth: 3,
+    });
+  }
+
+  const product = result.docs[0];
+  if (!product) {
+    console.log('❌ Product not found for slug:', decodedSlug);
+    return null;
+  }
+
+  // ====== محصولات مرتبط (بر اساس دسته‌بندی) ======
+  const categoryId = typeof product.category === 'object' 
+    ? product.category?.id 
+    : product.category;
+
+  let related: any = { docs: [] };
+  if (categoryId) {
+    try {
+      related = await payload.find({
+        collection: 'products',
+        where: {
+          and: [
+            {
+              category: {
+                equals: categoryId,
+              },
+            },
+            {
+              id: {
+                not_equals: product.id,
+              },
+            },
+            {
+              _status: {
+                equals: 'published',
+              },
+            },
+          ],
+        },
+        limit: 8,
+        sort: '-createdAt',
+        depth: 2, // depth کمتر برای related
+        overrideAccess: true,
+      });
+    } catch (err) {
+      console.error('⚠️ related products fetch failed:', err);
+      try {
+        related = await payload.find({
+          collection: 'products',
+          where: { slug: { not_equals: decodedSlug } },
+          limit: 8,
+          sort: '-createdAt',
+          depth: 2,
+          overrideAccess: true,
+        });
+      } catch {}
+    }
+  }
 
   return {
     ...product,
@@ -370,43 +365,115 @@ export async function getSingleProduct(slug: string) {
   };
 }
 
-// ====== ۹. کوئری متا تگ‌های محصول ======
-export async function getProductMeta(slug: string) {
-  const payload = await getPayloadClient();
-
-  const result = await payload.find({
-    collection: 'products',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 1,
-  });
-
-  const product = result.docs[0];
-  if (!product) return null;
-
-  const firstImage =
-    Array.isArray(product.images) && product.images[0]?.image
-      ? product.images[0].image
-      : null;
-
-  return {
-    name: product.name,
-    desc: product.desc,
-    image: typeof firstImage === 'object' ? firstImage?.url : null,
-    imageAlt: typeof firstImage === 'object' ? firstImage?.alt : null,
-    createdAt: product.createdAt,
-    updatedAt: product.updatedAt,
-    categoryName:
-      typeof product.category === 'object' ? product.category?.title : null,
-    categorySlug:
-      typeof product.category === 'object' ? product.category?.slug : null,
-    colors: product.colors,
-  };
-}
 
 
 
 
+
+// lib/payload/queries.ts (بخش لیست محصولات)
+
+export const DEFAULT_PRODUCT_LIMIT = 9;
+
+export const getProductsListData = unstable_cache(
+  async (selectedCategory = '') => {
+    const payload = await getPayloadClient();
+
+    // 1. پیدا کردن ID دسته‌بندی
+    let selectedCategoryId: string | null = null;
+    if (selectedCategory) {
+      const categoryResult = await payload.find({
+        collection: 'categories',
+        where: { slug: { equals: selectedCategory } },
+        limit: 1,
+        depth: 0,
+      });
+      selectedCategoryId = categoryResult.docs[0]?.id 
+        ? String(categoryResult.docs[0].id) 
+        : null;
+    }
+
+    let productsWhere: Where = {
+      _status: {
+        equals: 'published',
+      },
+    }
+    
+    if (selectedCategory) {
+      productsWhere = {
+        and: [
+          productsWhere,
+          selectedCategoryId
+            ? {
+                category: {
+                  equals: selectedCategoryId,
+                },
+              }
+            : {
+                id: {
+                  equals: '__no_matching_category__',
+                },
+              },
+        ],
+      }
+    }
+
+    // 3. دریافت محصولات، دسته‌بندی‌ها و همه محصولات سبک (فقط فیلد category)
+    const [productsResult, categoriesResult, allProductsLight] = await Promise.all([
+      payload.find({
+        collection: 'products',
+        where: productsWhere,
+        sort: '-createdAt',
+        limit: DEFAULT_PRODUCT_LIMIT,
+        page: 1,
+        depth: 3, // ✅ برای populate کردن variants در لیست
+      }),
+      payload.find({
+        collection: 'categories',
+        sort: 'title',
+        limit: 1000,
+        depth: 0,
+      }),
+      // کوئری سبک برای شمارش محصولات هر دسته‌بندی
+      payload.find({
+        collection: 'products',
+        select: { category: true },
+        limit: 10000,
+        depth: 0,
+      }),
+    ]);
+
+    // 4. شمارش دسته‌بندی‌ها در حافظه
+    const categoryCounts = new Map<string, number>();
+    allProductsLight.docs.forEach((product: any) => {
+      const catRef = product.category;
+      const id = typeof catRef === 'object' ? catRef?.id : catRef;
+      if (id) {
+        categoryCounts.set(String(id), (categoryCounts.get(String(id)) || 0) + 1);
+      }
+    });
+
+    const categoriesWithCount: CategoryLite[] = categoriesResult.docs
+      .map((cat) => ({
+        id: String(cat.id),
+        title: cat.title,
+        slug: cat.slug,
+        count: categoryCounts.get(String(cat.id)) || 0,
+      }))
+      .filter((cat) => cat.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      products: productsResult.docs as unknown as ProductLite[],
+      totalCount: productsResult.totalDocs,
+      categories: categoriesWithCount,
+    };
+  },
+  ['products-list'],
+  {
+    revalidate: 120,
+    tags: ['products'],
+  }
+);
 
 
 

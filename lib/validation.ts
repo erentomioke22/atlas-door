@@ -8,7 +8,6 @@ const abusiveWords = ["fuck","fucking","fucked","fuck off","shut the fuck off","
 
 
 
-
 // lib/validation.ts
 export const signupValidation = z.object({
   name: z.string()
@@ -247,6 +246,108 @@ export const passwordSchema = z.string()
   .regex(strongRegex, "گذرواژه باید دارای عدد باشد")
   .regex(uppercaseRegex, "گذرواژه باید شامل یک حرف بزرگ باشد");
 
+// lib/validation.ts — بخش فاکتور و قرارداد
+
+export const invoiceItemSchema = z.object({
+  description: z.string().min(1, 'شرح الزامی است'),
+  notes: z.string().optional(),
+  quantity: z.number().min(1, 'حداقل ۱'),
+  unit: z.string().optional(),
+  unitPrice: z.number().min(0, 'قیمت نامعتبر'),
+})
+
+export const invoiceSchema = z.object({
+  invoiceNumber: z.string().optional(),
+  type: z.enum([
+    'proforma', 'sale', 'purchase',
+    'purchase_return', 'sale_return', 'scrap', 'consignment',
+  ]),
+  customerName: z.string().min(1, 'نام مشتری الزامی است'),
+  customerPhone: z.string().optional(),
+  date: z.string().optional(),
+  contract: z.string().optional(),
+  items: z.array(invoiceItemSchema).min(1, 'حداقل یک قلم'),
+})
+
+export type InvoiceFormData = z.infer<typeof invoiceSchema>
+
+export const contractSchema = z.object({
+  contractNumber: z.string().optional(),
+  contractType: z.enum(['sale', 'purchase', 'guarantee', 'consignment']),
+  partyName: z.string().min(1, 'نام طرف حساب الزامی است'),
+  partyNationalId: z.string().optional(),
+  partyEconomicCode: z.string().optional(),
+  partyPhone: z.string().optional(),
+  partyAddress: z.string().optional(),
+  contractTerms: z.string().optional(),
+  customerObligations: z.string().optional(),
+  warrantyPeriod: z.string().optional(),
+  guaranteeAmount: z.number().optional(),
+  relatedInvoice: z.string().optional(),
+})
+
+
+
+
+const FA = '۰۱۲۳۴۵۶۷۸۹'
+const AR = '٠١٢٣٤٥٦٧٨٩'
+
+export function toEnDigits(value: string) {
+  return value.replace(/[۰-۹٠-٩]/g, (d) => {
+    const i = FA.indexOf(d)
+    return String(i >= 0 ? i : AR.indexOf(d))
+  })
+}
+
+export function normalizePhone(value: string) {
+  const v = toEnDigits(value).replace(/[\s\-()]/g, '')
+  if (/^(\+98|0098)9\d{9}$/.test(v)) return '0' + v.replace(/^(\+98|0098)/, '')
+  if (/^989\d{9}$/.test(v)) return '0' + v.slice(2)
+  if (/^9\d{9}$/.test(v)) return '0' + v
+  return v
+}
+
+export const addressSchema = z.object({
+  title: z.string().trim().min(1, 'عنوان آدرس را وارد کنید.').max(100),
+  firstName: z.string().trim().min(1, 'نام را وارد کنید.').max(100),
+  lastName: z.string().trim().min(1, 'نام خانوادگی را وارد کنید.').max(100),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => /^09\d{9}$/.test(normalizePhone(v)), 'شماره موبایل معتبر نیست (مثال: 09123456789).'),
+  addressLine1: z.string().trim().min(5, 'نشانی را کامل وارد کنید.').max(300),
+  addressLine2: z.string().trim().max(300),
+  city: z.string().trim().min(1, 'شهر را وارد کنید.').max(100),
+  state: z.string().trim().min(1, 'استان را وارد کنید.').max(100),
+  postalCode: z
+    .string()
+    .trim()
+    .refine((v) => /^\d{10}$/.test(toEnDigits(v)), 'کد پستی باید ۱۰ رقم باشد.'),
+  country: z.string(),
+})
+
+export type AddressInput = z.infer<typeof addressSchema>
+
+export function parseAddress(
+  value: unknown,
+): { ok: true; data: AddressInput } | { ok: false; message: string } {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  const cleaned = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v ?? '']))
+
+  const result = addressSchema.safeParse({ ...cleaned, country: 'IR' })
+  if (!result.success) {
+    return { ok: false, message: result.error.issues[0]?.message ?? 'آدرس معتبر نیست.' }
+  }
+
+  const d = result.data
+  return {
+    ok: true,
+    data: { ...d, phone: normalizePhone(d.phone), postalCode: toEnDigits(d.postalCode), country: 'IR' },
+  }
+}
+
+
+export type ContractFormData = z.infer<typeof contractSchema>
 export type SignupValidation = z.infer<typeof signupValidation>;
 export type LoginValidation = z.infer<typeof loginValidation>;
 export type PostValidation = z.infer<typeof postValidation>;

@@ -20,6 +20,7 @@ const data = {
     id: String(p.id), 
   })) ?? [],
 };
+
   return (
     <div className="container max-w-2xl lg:max-w-7xl px-5 py-20 mx-auto space-y-20">
       <HomePage initialData={data} />

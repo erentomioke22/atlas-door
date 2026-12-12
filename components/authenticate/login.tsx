@@ -11,7 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import Toggle from "../ui/toggle";
-
+import { useEcommerce } from '@payloadcms/plugin-ecommerce/client/react'
 
 type ShowState = "login" | "register" | "password";
 
@@ -27,6 +27,7 @@ const Login: React.FC<LoginProps> = ({ show, setShow }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  // const { onLogin } = useEcommerce()
 
   const {
     register,
@@ -59,6 +60,7 @@ const Login: React.FC<LoginProps> = ({ show, setShow }) => {
       setError(error.message || "Something went wrong");
       toast.error(error.message || "مشکلی در برقراری ارتباط بوجود آمده");
     } else {
+      // await onLogin()
       toast.success("ورود با موفقیت انجام شد");
       reset();
       router.refresh();

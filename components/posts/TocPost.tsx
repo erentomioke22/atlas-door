@@ -21,7 +21,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
 }) => {
   const [activeId, setActiveId] = useState<string>('');
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [onClose, setOnClose] = useState<boolean>(false);
+  const [close, setClose] = useState<boolean>(false);
 
   // ====== استخراج هدینگ‌ها ======
   const headings: HeadingItem[] = useMemo(
@@ -77,7 +77,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
       });
       setActiveId(id);
       setIsOpen(false);
-      setOnClose(true);
+      setClose(true);
     }
   };
 
@@ -92,7 +92,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
         size="max-md:h-2/4 max-md:w-full md:h-screen md:w-96 max-md:border-t-2 border-lcard dark:border-dcard max-md:rounded-t-3xl md:border-l-2"
         openTransition="max-md:translate-y-0 md:translate-x-0"
         closeTransition="max-md:translate-y-full md:translate-x-full"
-        onClose={onClose}
+        onClose={close}
         disabled={false}
       >
         <div className="py-2">
@@ -102,7 +102,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
               aria-label="close button"
               title="close button"
               variant="close"
-              onClick={() => setOnClose(!onClose)}
+              onClick={() => setClose(!close)}
               type="button"
             >
               <IoClose />

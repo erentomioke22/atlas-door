@@ -10,11 +10,10 @@ import Search from "./search";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import Offcanvas from "./ui/offcanvas";
-import Banner from "./ui/Banner";
 import Profile from "./profile";
 import Notifications from "./notifications";
 import Sign from "./authenticate/sign";
-// import { useCart } from "@/hook/useCart";
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { IoPersonSharp } from "react-icons/io5";
 import type { ServerSession } from '@/lib/get-session';
 import { Button } from "./ui/button";
@@ -27,14 +26,22 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [close, setClose] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  // const {
-  //   totalItems,
-  //   hasHydrated,
-  //   isOnline: cartIsOnline,
-  //   // pendingSyncCount
-  // } = useCart();
+  const { cart, isLoading } = useCart()
+
+
+  const totalItems = cart?.items?.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0) || 0
  
- 
+  // const [scrolled, setScrolled] = useState(false);
+
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     setScrolled(window.scrollY > 10); // هر عددی که بخوای
+  //   };
+  //   window.addEventListener("scroll", handleScroll);
+  //   handleScroll(); // برای حالت رفرش در وسط صفحه
+  
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, []);
  
   useEffect(() => {
     setIsOnline(window.navigator.onLine);
@@ -91,9 +98,8 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
 
   return (
     <header className={`  w-full   fixed top-0 z-50`}>
-      <Banner />
 
-      <nav className="flex  md:justify-arround bg-white dark:bg-black  gap-1  justify-between w-full  px-2   xl:px-14 py-2 border-b-2 border-lcard dark:border-dcard 2xl:max-w-7xl mx-auto">
+      <nav className="flex  md:justify-arround bg-white dark:bg-black  gap-1  justify-between w-full  px-2   xl:px-14 py-2  2xl:max-w-7xl mx-auto">
       {/* <nav className="flex  md:justify-arround   gap-1  justify-between w-full  px-2   xl:px-14 py-2  2xl:max-w-7xl mx-auto"> */}
         <div className="flex gap-1 my-auto">
           <Offcanvas
@@ -170,34 +176,20 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
                 <Notifications />
               </div>
 
-              {/* <Link href={`/${session?.user?.name}/bag`}>
-                <div
-                  className={`relative rounded-lg p-2 bg-lcard dark:bg-dcard text-black dark:text-white text-lg`}
-                >
-                  <IoBag
-                    className={
-                      hasHydrated && totalItems > 0
-                        ? "text-redorange animate-wiggle"
-                        : ""
-                    }
-                  />
-
-                  {hasHydrated && totalItems > 0 && (
-                    <div className="px-1 bg-redorange min-w-4 min-h-4 rounded-full text-center text-white text-[10px] leading-4 absolute -top-2 inset-e-5 text-nowrap">
-                      {totalItems}
-                    </div>
-                  )}
-
-                  {!cartIsOnline && (
-                    // pendingSyncCount > 0 &&
-                    <div className="px-1 bg-redorange min-w-4 min-h-4 rounded-full text-center text-white text-[10px] leading-4 absolute -top-2 inset-e-5 text-nowrap">
-                      !
-                    </div>
-                  )}
-                </div>
-              </Link> */}
             </>
           )}
+
+          
+              <Link href={`/cart`}>
+        <div className="relative rounded-lg p-2 bg-lcard dark:bg-dcard text-black dark:text-white text-lg">
+          <IoBag className={totalItems > 0 ? "text-redorange animate-wiggle" : ""} />
+          {totalItems > 0 && (
+            <div className="px-1 bg-redorange min-w-4 min-h-4 rounded-full text-center text-white text-[10px] leading-4 absolute -top-2 inset-e-5 text-nowrap">
+              {totalItems}
+            </div>
+          )}
+        </div>
+      </Link>
 
           {!session && (
             <div>
@@ -231,6 +223,11 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
             ATLAS DOOR
           </Link>
         </div>
+        {/* <div
+    className={`absolute bottom-0 left-0 w-full h-0.5 bg-lcard dark:bg-dcard transition-opacity duration-300 ${
+      scrolled ? "opacity-100" : "opacity-0"
+    }`}
+  /> */}
       </nav>
     </header>
   );

@@ -21,7 +21,7 @@ import {
 } from "@/lib/validation";
 import ImageCom from "../ui/Image";
 
-
+import AddressManager from '@/components/setting/AddressManager'
 type PasswordFormData = z.infer<typeof settingPasswordValidation>;
 type ProfileFormData = z.infer<typeof settingProfileValidation>;
 
@@ -49,7 +49,7 @@ export default function SettingPage({
   session: ServerSession | null;
 }) {
   const [showpass, setShowPass] = useState(false);
-  const [onClose, setOnClose] = useState(false);
+  const [close, setClose] = useState(false);
   const [loading, setLoading] = useState(false);
   const [accounts, setAccounts] = useState<any[]>([]);
   const router = useRouter();
@@ -78,7 +78,7 @@ export default function SettingPage({
   useEffect(() => {
     if (session?.user) {
       setValue("displayName", session.user.displayName ?? session.user.name ?? "");
-      setValue("address", (session.user as any).address ?? "");
+      // setValue("address", (session.user as any).address ?? "");
       setValue("phone", (session.user as any).phone ?? "");
     }
   }, [session, setValue]);
@@ -151,14 +151,14 @@ export default function SettingPage({
       error: profileFormState.errors.phone?.message,
       register,
     },
-    {
-      title: "آدرس",
-      name: "address",
-      type: "text",
-      input: "textarea", // ✅ textarea واقعی
-      error: profileFormState.errors.address?.message,
-      register,
-    },
+    // {
+    //   title: "آدرس",
+    //   name: "address",
+    //   type: "text",
+    //   input: "textarea", // ✅ textarea واقعی
+    //   error: profileFormState.errors.address?.message,
+    //   register,
+    // },
   ];
 
   const passwordForm: FormField[] = [
@@ -272,12 +272,12 @@ export default function SettingPage({
                 size="h-screen max-w-full w-80 border-l-2 border-l-lcard dark:border-l-dcard"
                 openTransition="translate-x-0"
                 closeTransition="translate-x-full"
-                onClose={onClose}
+                onClose={close}
               >
                 <div className="flex justify-between mb-5">
                   <h1 className="text-xl">{btnList.name}</h1>
                   <Button
-                    onClick={() => setOnClose(!onClose)}
+                    onClick={() => setClose(!close)}
                     variant="close"
                     type="button"
                     title="close button"
@@ -341,6 +341,11 @@ export default function SettingPage({
               </Offcanvas>
             </form>
           ))}
+
+<div className="space-y-5">
+  <h2 className="text-xl">اطلاعات ارسال</h2>
+  <AddressManager mode="settings" />
+</div>
 
           <div className="space-y-10">
             <div>

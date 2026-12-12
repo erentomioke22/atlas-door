@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Route } from "next";
+import { useEcommerce } from '@payloadcms/plugin-ecommerce/client/react'
 interface ProfileProps {
   session: ServerSession;
 }
@@ -17,11 +18,13 @@ const Profile: React.FC<ProfileProps> = ({ session }) => {
   
   const [close, setClose] = useState(false);
   const router = useRouter()
+  const { onLogout } = useEcommerce()
   async function handleSignOut() {
     const { error } = await authClient.signOut();
     if (error) {
       toast.error(error.message || "مشکلی در فرایند خروج پیش آمده");
     } else {
+      onLogout()
       toast.success("خروج از حساب با موفقیت انجام شد");
       router.refresh();
     }
@@ -98,6 +101,12 @@ const Profile: React.FC<ProfileProps> = ({ session }) => {
           <Darkmode name={true}/>
         </div>
 
+        <Link
+          onClick={() => { setClose(!close); }}
+          href={`/${session?.user?.name}/orders`}
+          className={"profile-link"}           >
+          <span>سفارشات</span>
+        </Link>
         <Link
           onClick={() => { setClose(!close); }}
           href={`/${session?.user?.name}/setting`}

@@ -3,7 +3,7 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { PostLite } from '@/lib/types'
+import type { PostLite, ProductLite } from '@/lib/types'
 import type { Where } from 'payload'
 
 export interface LoadMoreResult<T> {
@@ -70,28 +70,91 @@ export async function loadMorePosts({
 
 
 
-// ✅ لود بیشتر محصولات
-// export async function loadMoreProducts({
-//   filter,
-//   start,
-//   end,
-// }: {
-//   filter: string;
-//   start: number;
-//   end: number;
-// }): Promise<ProductLite[]> {
-//   try {
-//     const products = await sanityFetch<SanityProduct[]>({
-//       query: PRODUCTS_QUERY,
-//       params: { category: filter, start, end },
-//       tags: ['product', `category-${filter}`],
-//       revalidate: 300,
-//     });
+interface LoadMoreProductsParams {
+  filter: string
+  page: number
+  limit: number
+}
 
-//     if (!products) return [];
-//     return products.map(transformProductToLite);
-//   } catch (error) {
-//     console.error('loadMoreProducts error:', error);
-//     return [];
-//   }
-// }
+export async function loadMoreProducts({
+  filter,
+  page,
+  limit,
+}: LoadMoreProductsParams): Promise<LoadMoreResult<ProductLite>> {
+  try {
+    if (
+      !Number.isInteger(page) ||
+      !Number.isInteger(limit) ||
+      page < 1 ||
+      limit < 1
+    ) {
+      return {
+        items: [],
+        hasMore: false,
+        totalCount: 0,
+      }
+    }
+
+    const payload = await getPayload({ config })
+
+    let where: Where | undefined
+
+    // فیلتر دسته‌بندی
+    if (filter) {
+      const categoryResult = await payload.find({
+        collection: 'categories',
+
+        where: {
+          slug: {
+            equals: filter,
+          },
+        },
+
+        limit: 1,
+        depth: 0,
+      })
+
+      const category = categoryResult.docs[0]
+
+      if (!category) {
+        return {
+          items: [],
+          hasMore: false,
+          totalCount: 0,
+        }
+      }
+
+      where = {
+        category: {
+          equals: category.id,
+        },
+      }
+    }
+
+    // دریافت محصولات
+    const result = await payload.find({
+      collection: 'products',
+
+      where,
+
+      sort: '-createdAt',
+
+      page,
+
+      limit,
+
+      depth: 3,
+    })
+
+    return {
+      items: result.docs as unknown as ProductLite[],
+      hasMore: result.hasNextPage,
+      totalCount: result.totalDocs,
+    }
+
+  } catch (error) {
+    console.error('loadMoreProducts error:', error)
+
+    throw new Error('خطا در بارگذاری بیشتر محصولات')
+  }
+}

@@ -6,7 +6,6 @@ import { AdminInviteButton as AdminInviteButton_5a568d0e24198ca3140489e0d330f424
 import { AdminButtons as AdminButtons_5a568d0e24198ca3140489e0d330f424 } from 'payload-auth/better-auth/plugin/client'
 import { GenerateUuidButton as GenerateUuidButton_ce3a59fe00f4e2209a6e5804babc005e } from 'payload-auth/shared/payload/fields'
 import { FieldCopyButton as FieldCopyButton_ce3a59fe00f4e2209a6e5804babc005e } from 'payload-auth/shared/payload/fields'
-import { UsagePanel as UsagePanel_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
 import { MediaListToggle as MediaListToggle_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -41,6 +40,9 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
+import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
+import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -53,19 +55,6 @@ import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from 
 import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { FindingSummary as FindingSummary_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { StatusDescription as StatusDescription_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { StatusField as StatusField_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { FindingUsage as FindingUsage_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { CollectionCell as CollectionCell_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { CollectionField as CollectionField_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { FindingTargetCell as FindingTargetCell_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { FindingTargetField as FindingTargetField_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { BytesCell as BytesCell_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { BytesField as BytesField_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { JanitorMenu as JanitorMenu_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
-import { RunSummary as RunSummary_d4e70cb0491f9252e1793c9d9e882d2d } from '@seshuk/payload-plugin-janitor/rsc'
-import { CountCell as CountCell_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
 import { Nav as Nav_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { LogoutButton as LogoutButton_5a568d0e24198ca3140489e0d330f424 } from 'payload-auth/better-auth/plugin/client'
 import { HeaderActions as HeaderActions_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
@@ -75,14 +64,12 @@ import { AvatarProvider as AvatarProvider_37fe5310e1c82b2fade6b239ca4c79e5 } fro
 import { ThemeProvider as ThemeProvider_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { ListQuickActions as ListQuickActions_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { FieldHighlight as FieldHighlight_db83da7a9ca854b5f8e3c49316594df7 } from '@seshuk/payload-plugin-janitor/client'
 import { AdminLogin as AdminLogin_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { AdminSignup as AdminSignup_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { ForgotPassword as ForgotPassword_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { ResetPassword as ResetPassword_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { TwoFactorVerify as TwoFactorVerify_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { Dashboard as Dashboard_37fe5310e1c82b2fade6b239ca4c79e5 } from 'payload-theme/rsc'
-import { JanitorWidget as JanitorWidget_d4e70cb0491f9252e1793c9d9e882d2d } from '@seshuk/payload-plugin-janitor/rsc'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { UploadthingClientUploadHandler as UploadthingClientUploadHandler_749dcaa11bb61b873d113cb6c609bc10 } from '@payloadcms/storage-uploadthing/client'
 
@@ -96,7 +83,6 @@ export const importMap = {
   "payload-auth/better-auth/plugin/client#AdminButtons": AdminButtons_5a568d0e24198ca3140489e0d330f424,
   "payload-auth/shared/payload/fields#GenerateUuidButton": GenerateUuidButton_ce3a59fe00f4e2209a6e5804babc005e,
   "payload-auth/shared/payload/fields#FieldCopyButton": FieldCopyButton_ce3a59fe00f4e2209a6e5804babc005e,
-  "@seshuk/payload-plugin-janitor/client#UsagePanel": UsagePanel_db83da7a9ca854b5f8e3c49316594df7,
   "payload-theme/client#MediaListToggle": MediaListToggle_f436cf2a4719114d9e44505773a04007,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -131,6 +117,9 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
+  "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
+  "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,
@@ -143,19 +132,6 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportPreview": ImportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
-  "@seshuk/payload-plugin-janitor/client#FindingSummary": FindingSummary_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#StatusDescription": StatusDescription_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#StatusField": StatusField_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#FindingUsage": FindingUsage_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#CollectionCell": CollectionCell_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#CollectionField": CollectionField_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#FindingTargetCell": FindingTargetCell_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#FindingTargetField": FindingTargetField_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#BytesCell": BytesCell_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#BytesField": BytesField_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/client#JanitorMenu": JanitorMenu_db83da7a9ca854b5f8e3c49316594df7,
-  "@seshuk/payload-plugin-janitor/rsc#RunSummary": RunSummary_d4e70cb0491f9252e1793c9d9e882d2d,
-  "@seshuk/payload-plugin-janitor/client#CountCell": CountCell_db83da7a9ca854b5f8e3c49316594df7,
   "payload-theme/client#Nav": Nav_f436cf2a4719114d9e44505773a04007,
   "payload-auth/better-auth/plugin/client#LogoutButton": LogoutButton_5a568d0e24198ca3140489e0d330f424,
   "payload-theme/client#HeaderActions": HeaderActions_f436cf2a4719114d9e44505773a04007,
@@ -165,14 +141,12 @@ export const importMap = {
   "payload-theme/client#ThemeProvider": ThemeProvider_f436cf2a4719114d9e44505773a04007,
   "payload-theme/client#ListQuickActions": ListQuickActions_f436cf2a4719114d9e44505773a04007,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
-  "@seshuk/payload-plugin-janitor/client#FieldHighlight": FieldHighlight_db83da7a9ca854b5f8e3c49316594df7,
   "payload-auth/better-auth/plugin/rsc#AdminLogin": AdminLogin_5afe2312a68aef77a0242fe42f239ed0,
   "payload-auth/better-auth/plugin/rsc#AdminSignup": AdminSignup_5afe2312a68aef77a0242fe42f239ed0,
   "payload-auth/better-auth/plugin/rsc#ForgotPassword": ForgotPassword_5afe2312a68aef77a0242fe42f239ed0,
   "payload-auth/better-auth/plugin/rsc#ResetPassword": ResetPassword_5afe2312a68aef77a0242fe42f239ed0,
   "payload-auth/better-auth/plugin/rsc#TwoFactorVerify": TwoFactorVerify_5afe2312a68aef77a0242fe42f239ed0,
   "payload-theme/rsc#Dashboard": Dashboard_37fe5310e1c82b2fade6b239ca4c79e5,
-  "@seshuk/payload-plugin-janitor/rsc#JanitorWidget": JanitorWidget_d4e70cb0491f9252e1793c9d9e882d2d,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-uploadthing/client#UploadthingClientUploadHandler": UploadthingClientUploadHandler_749dcaa11bb61b873d113cb6c609bc10
 }

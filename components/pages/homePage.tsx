@@ -8,7 +8,7 @@ import { FaCaretRight } from "react-icons/fa6";
 import AboutUs from "@/components/aboutus";
 import { toast } from "sonner";
 import ImageCom from "@/components/ui/Image";
-// import ProductCard from "@/components/products/productCard";
+import ProductCard from "@/components/products/productCard";
 import { LuShieldCheck, LuHammer, LuTimer, LuBadgeDollarSign , LuBaggageClaim ,LuCircleCheckBig  } from "react-icons/lu";
 import { ProductLite,PostLite } from '@/lib/types';
 
@@ -79,7 +79,7 @@ interface HomeData {
 
   
   return (
-    <div >
+    <div className="space-y-10">
 
       <div className=" grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="text-center lg:text-start mx-auto space-y-5 ">
@@ -214,7 +214,41 @@ interface HomeData {
         </div>
       </div>
 
-      <AboutUs/>
+      {/* <AboutUs/> */}
+      <div className="space-y-10">
+        <div>
+          <div className="flex justify-between">
+            <p className="text-2xl">محصولات</p>
+            <div>
+              <Link className="bg-black py-2 px-3 rounded-full dark:bg-white text-white dark:text-black text-center" href={'/products'}>
+                تمام محصولات  
+              </Link>
+            </div>
+          </div>
+        </div>
+
+
+        {!data?.products?.length && 
+          <p className="text-center text-neutral-500 dark:text-neutral-300 underline">
+            هنوز محصولی در اینجا قرار داده نشده
+          </p>
+        }
+
+        <EmblaCarousel 
+          options={{ loop: false, dragFree: true, direction: 'rtl' }}                 
+          dot={false}
+          autoScroll={false}
+        >
+          {data?.products?.map((product) => (
+            <div 
+              className="transform translate-x-0 translate-y-0 translate-z-0 flex-none basis-[75%] sm:basis-auto min-w-0 pl-4 sm:pr-2 my-2" 
+              key={product.id}
+            >
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </EmblaCarousel>
+      </div>
 
       <div className="space-y-10">
         <div>
@@ -264,40 +298,7 @@ interface HomeData {
         </EmblaCarousel>
       </div>
 
-      {/* <div className="space-y-10">
-        <div>
-          <div className="flex justify-between">
-            <p className="text-2xl">محصولات</p>
-            <div>
-              <Link className="bg-black py-2 px-3 rounded-full dark:bg-white text-white dark:text-black text-center" href={'/products'}>
-                تمام محصولات  
-              </Link>
-            </div>
-          </div>
-        </div>
 
-
-        {!data?.products?.length && 
-          <p className="text-center text-neutral-500 dark:text-neutral-300 underline">
-            هنوز محصولی در اینجا قرار داده نشده
-          </p>
-        }
-
-        <EmblaCarousel 
-          options={{ loop: false, dragFree: true, direction: 'rtl' }}                 
-          dot={false}
-          autoScroll={false}
-        >
-          {data?.products?.map((product) => (
-            <div 
-              className="transform translate-x-0 translate-y-0 translate-z-0 flex-none basis-[75%] sm:basis-auto min-w-0 pl-4 sm:pr-2 my-2" 
-              key={product.id}
-            >
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </EmblaCarousel>
-      </div> */}
     </div>
   );
 }

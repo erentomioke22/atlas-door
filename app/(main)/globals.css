@@ -420,11 +420,7 @@
   }
 }
 
-@layer utilities {
-  html {
-    scroll-behavior: smooth;
-  }
-}
+
 
 @layer utilities {
   .tab-panel {

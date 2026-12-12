@@ -1,5 +1,4 @@
 import { generateVerificationTemplate,generatePasswordResetTemplate} from "./email-template";
-// import { sendEmailAction } from "./send-email-action";
 import { nextCookies } from "better-auth/next-js";
 import type { BetterAuthOptions, PayloadAuthOptions } from 'payload-auth/better-auth'
 import { admin, twoFactor } from 'better-auth/plugins'
@@ -65,33 +64,6 @@ export const betterAuthOptions = {
       });
     },
   },
-  // emailAndPassword: {
-  //   enabled: true,
-  //   requireEmailVerification: false, 
-  //   async sendResetPassword({ user, url }) {
-  //     await sendEmailAction({
-  //       to: user.email,
-  //       subject: "بازنشانی رمز عبور",
-  //       meta: generatePasswordResetTemplate(url,"برای باز نشانی رمز خود روی لینک کلیک کنید")
-  //     });
-  //   },
-  // },
-  // emailVerification: {
-  //   sendOnSignUp: true,
-  //   expiresIn: 60 * 60,
-  //   // autoSignInAfterVerification: true,
-  //   sendVerificationEmail: async ({ user, url }) => {
-  //     // const link = new URL(url);
-  //     // link.searchParams.set("callbackURL", "/auth/verify");
-  //     // meta: generateVerificationTemplate(String(link),"لطفا ایمیل خود را تایید کنید")
-  //     await sendEmailAction({
-  //       to: user.email,
-  //       subject: "تایید آدرس ایمیل",
-  //       meta: generateVerificationTemplate(url,"لطفا ایمیل خود را تایید کنید")
-
-  //     });
-  //   },
-  // },
   user: {
     additionalFields: {
       role: {
@@ -106,10 +78,10 @@ export const betterAuthOptions = {
         required: false,
       },
   
-      address: {
-        type: "string",
-        required: false,
-      },
+      // address: {
+      //   type: "string",
+      //   required: false,
+      // },
   
       status: {
         type: "string",
@@ -136,7 +108,7 @@ export const payloadAuthOptions = {
     roles: ['user', 'admin'],
     adminRoles: ['admin'],
     defaultRole: 'user',
-    allowedFields: ['name', 'phone', 'address', 'displayName'],
+    allowedFields: ['name', 'phone', 'displayName'],
     
     collectionOverrides: ({ collection }) => ({
       ...collection,

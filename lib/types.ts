@@ -1,3 +1,6 @@
+import { DiscountFields } from "./ecommerce/pricing";
+
+
 export interface UserLite {
   id: string;
   name?: string | null;
@@ -20,6 +23,18 @@ export interface PostsListResponse {
   posts: PostLite[];
   totalCount: number;
   tags: TagLite[];
+}
+
+
+
+
+
+export interface DiscountResult {
+  isDiscountActive: boolean
+  originalPrice: number
+  discountAmount: number
+  finalPrice: number
+  discountPercent: number
 }
 
 
@@ -382,28 +397,7 @@ export interface ProductColorLite {
   status?: string;
 }
 
-export interface ProductLite {
-  id: string;
-  name: string;
-  slug: string;
-  desc: string;
-  content: any;
-  images: Array<string | { url: string; alt?: string }>;
-  mainImage: string | { url: string; alt?: string };
-  category?: { id: string; title: string; slug: string };
-  sellerId?: string;
-  seller?: { id: string; name: string; image: string | null };
-  colors: ProductColorLite[];
-  material?: string;
-  dimensions?: string;
-  assemblyRequired?: boolean;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-}
 
-export interface ProductFull extends ProductLite {
-  relatedProducts: ProductLite[];
-}
 
 // ====== Category & Tag (Payload) ======
 export interface CategoryLite {
@@ -513,4 +507,106 @@ export interface NotificationsPage {
 notifications: NotificationItem[];
 nextCursor: string | null;
 unreadCount: number;
+}
+
+// ====== Product (Payload Ecommerce) ======
+
+
+export interface ProductImageLite {
+  id?: string
+  url?: string | null
+  alt?: string | null
+}
+
+export interface ProductGalleryItem {
+  id?: string
+  caption?: string | null
+  image?: number | ProductImageLite | null
+  variantOption?: number | {
+    id: number
+    label?: string
+    value?: string
+  } | null
+}
+
+export interface ProductVariantOptionLite {
+  id?: number
+  label?: string
+  value?: string
+  variantType?: number | {
+    id: number
+    label?: string
+    name?: string
+  }
+}
+
+export interface ProductVariantLite extends DiscountFields {
+  id: number | string
+  title?: string | null
+  priceInIRR?: number | null
+  inventory?: number | null
+  options?: ProductVariantOptionLite[]
+}
+
+// export interface ProductLite {
+//   id: string
+//   title: string
+//   slug: string
+//   desc?: string | null
+//   content?: any
+//   category?: {
+//     id: number | string
+//     title: string
+//     slug: string
+//   } | number | null
+//   material?: string | null
+//   dimensions?: string | null
+//   assemblyRequired?: boolean
+//   enableVariants?: boolean
+//   priceInIRR?: number | null
+//   gallery?: ProductGalleryItem[]
+//   variants?: {
+//     docs: ProductVariantLite[]
+//     hasNextPage?: boolean
+//   } | ProductVariantLite[]
+//   createdAt: string | Date
+//   updatedAt: string | Date
+// }
+
+export interface ProductLite {
+  id: string
+  title: string
+  slug: string
+  desc?: string | null
+  content?: any
+
+  // تصویر اصلی که در API جستجو استخراج می‌کنیم
+  mainImage?: string
+
+  category?: {
+    id: number | string
+    title: string
+    slug: string
+  } | number | null
+
+  material?: string | null
+  dimensions?: string | null
+  assemblyRequired?: boolean
+  enableVariants?: boolean
+
+  priceInIRR?: number | null
+
+  gallery?: ProductGalleryItem[]
+
+  variants?: {
+    docs: ProductVariantLite[]
+    hasNextPage?: boolean
+  } | ProductVariantLite[]
+
+  createdAt: string | Date
+  updatedAt: string | Date
+}
+
+export interface ProductFull extends ProductLite {
+  relatedProducts: ProductLite[]
 }
