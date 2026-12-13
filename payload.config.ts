@@ -34,16 +34,7 @@ import { syncOrderInventory,orderStatusOptions } from './hook/orderInventory'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-console.log('========== VERCEL ENV CHECK ==========')
 
-console.log({
-  hasPayloadSecret: Boolean(process.env.PAYLOAD_SECRET),
-  payloadSecretLength: process.env.PAYLOAD_SECRET?.length ?? 0,
-  nodeEnv: process.env.NODE_ENV,
-  vercelEnv: process.env.VERCEL_ENV,
-})
-
-console.log('=======================================')
 
 const payloadSecret = process.env.PAYLOAD_SECRET
 
