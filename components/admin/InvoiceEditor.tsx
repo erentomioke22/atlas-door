@@ -383,7 +383,7 @@ export const InvoiceEditor = () => {
       setMessage('فاکتور ذخیره شد.')
       if (!id) {
         loaded.current = doc.id
-        router.replace(`${config.routes.admin}/collections/invoices/${doc.id}`)
+        router.replace(`${config.routes.admin}/collections/invoices/${doc.id}` as any)
       }
       return doc.id
     } catch {
