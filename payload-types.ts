@@ -545,24 +545,69 @@ export interface Category {
  */
 export interface Invoice {
   id: number;
-  invoiceNumber: string;
+  invoiceNumber?: string | null;
   type: 'proforma' | 'sale' | 'purchase' | 'purchase_return' | 'sale_return' | 'scrap' | 'consignment';
+  documentStatus: 'issued' | 'cancelled';
+  /**
+   * براساس پرداخت‌ها و تاریخ سررسید محاسبه می‌شود.
+   */
+  paymentStatus?: ('unpaid' | 'partial' | 'paid' | 'overdue' | 'refunded') | null;
+  createdBy: number | User;
+  date: string;
+  dueDate?: string | null;
+  expiryDate?: string | null;
   customerName: string;
+  companyName?: string | null;
   customerPhone?: string | null;
-  date?: string | null;
-  contract?: (number | null) | Contract;
+  nationalId?: string | null;
+  economicCode?: string | null;
+  postalCode?: string | null;
+  customerAddress?: string | null;
   items: {
     description: string;
     notes?: string | null;
     quantity: number;
-    unit?: ('متر مربع' | 'عدد' | 'متر طول') | null;
+    unit?: ('متر مربع' | 'متر طول' | 'عدد' | 'کیلوگرم' | 'دستگاه' | 'سرویس') | null;
     unitPrice: number;
     id?: string | null;
   }[];
-  /**
-   * به صورت خودکار از روی اقلام محاسبه می‌شود
-   */
+  subtotal?: number | null;
+  discountEnabled?: boolean | null;
+  discountAmount?: number | null;
+  taxEnabled?: boolean | null;
+  taxRate?: number | null;
+  taxAmount?: number | null;
+  shippingEnabled?: boolean | null;
+  shippingAmount?: number | null;
   total?: number | null;
+  payments?:
+    | {
+        type: 'payment' | 'refund';
+        amount: number;
+        paymentDate: string;
+        method?: ('cash' | 'card_transfer' | 'pos' | 'bank_transfer' | 'cheque' | 'other') | null;
+        trackingNumber?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  receivedAmount?: number | null;
+  refundedAmount?: number | null;
+  paidAmount?: number | null;
+  remainingAmount?: number | null;
+  notes?: string | null;
+  showBankInfo?: boolean | null;
+  bankName?: string | null;
+  accountOwner?: string | null;
+  cardNumber?: string | null;
+  shebaNumber?: string | null;
+  accountNumber?: string | null;
+  showSignatures?: boolean | null;
+  sellerSignature?: (number | null) | Media;
+  customerSignature?: (number | null) | Media;
+  contract?: (number | null) | Contract;
+  enablePublicLink?: boolean | null;
+  publicAccessToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1377,10 +1422,19 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface InvoicesSelect<T extends boolean = true> {
   invoiceNumber?: T;
   type?: T;
-  customerName?: T;
-  customerPhone?: T;
+  documentStatus?: T;
+  paymentStatus?: T;
+  createdBy?: T;
   date?: T;
-  contract?: T;
+  dueDate?: T;
+  expiryDate?: T;
+  customerName?: T;
+  companyName?: T;
+  customerPhone?: T;
+  nationalId?: T;
+  economicCode?: T;
+  postalCode?: T;
+  customerAddress?: T;
   items?:
     | T
     | {
@@ -1391,7 +1445,43 @@ export interface InvoicesSelect<T extends boolean = true> {
         unitPrice?: T;
         id?: T;
       };
+  subtotal?: T;
+  discountEnabled?: T;
+  discountAmount?: T;
+  taxEnabled?: T;
+  taxRate?: T;
+  taxAmount?: T;
+  shippingEnabled?: T;
+  shippingAmount?: T;
   total?: T;
+  payments?:
+    | T
+    | {
+        type?: T;
+        amount?: T;
+        paymentDate?: T;
+        method?: T;
+        trackingNumber?: T;
+        description?: T;
+        id?: T;
+      };
+  receivedAmount?: T;
+  refundedAmount?: T;
+  paidAmount?: T;
+  remainingAmount?: T;
+  notes?: T;
+  showBankInfo?: T;
+  bankName?: T;
+  accountOwner?: T;
+  cardNumber?: T;
+  shebaNumber?: T;
+  accountNumber?: T;
+  showSignatures?: T;
+  sellerSignature?: T;
+  customerSignature?: T;
+  contract?: T;
+  enablePublicLink?: T;
+  publicAccessToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }

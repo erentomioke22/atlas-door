@@ -246,30 +246,9 @@ export const passwordSchema = z.string()
   .regex(strongRegex, "گذرواژه باید دارای عدد باشد")
   .regex(uppercaseRegex, "گذرواژه باید شامل یک حرف بزرگ باشد");
 
-// lib/validation.ts — بخش فاکتور و قرارداد
 
-export const invoiceItemSchema = z.object({
-  description: z.string().min(1, 'شرح الزامی است'),
-  notes: z.string().optional(),
-  quantity: z.number().min(1, 'حداقل ۱'),
-  unit: z.string().optional(),
-  unitPrice: z.number().min(0, 'قیمت نامعتبر'),
-})
 
-export const invoiceSchema = z.object({
-  invoiceNumber: z.string().optional(),
-  type: z.enum([
-    'proforma', 'sale', 'purchase',
-    'purchase_return', 'sale_return', 'scrap', 'consignment',
-  ]),
-  customerName: z.string().min(1, 'نام مشتری الزامی است'),
-  customerPhone: z.string().optional(),
-  date: z.string().optional(),
-  contract: z.string().optional(),
-  items: z.array(invoiceItemSchema).min(1, 'حداقل یک قلم'),
-})
 
-export type InvoiceFormData = z.infer<typeof invoiceSchema>
 
 export const contractSchema = z.object({
   contractNumber: z.string().optional(),
@@ -285,6 +264,9 @@ export const contractSchema = z.object({
   guaranteeAmount: z.number().optional(),
   relatedInvoice: z.string().optional(),
 })
+
+
+
 
 
 
@@ -345,6 +327,8 @@ export function parseAddress(
     data: { ...d, phone: normalizePhone(d.phone), postalCode: toEnDigits(d.postalCode), country: 'IR' },
   }
 }
+
+export * from './invoice-validation'
 
 
 export type ContractFormData = z.infer<typeof contractSchema>

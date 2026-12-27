@@ -75,13 +75,7 @@ const Profile: React.FC<ProfileProps> = ({ session }) => {
 
       <div className="flex flex-col text-start text-[12px] space-y-2 mt-2 px-3">
         {session?.user?.role === "admin" && (
-            // <Link 
-            //   href={"/studio"}   
-            //   onClick={() => { setClose(!close); }}
-            //   className={"profile-link"} >
-            //   <span>استودیو</span>
-            // </Link>
-
+          <>
             <Link 
               href={"/admin" as Route}   
               onClick={() => { setClose(!close); }}
@@ -89,12 +83,20 @@ const Profile: React.FC<ProfileProps> = ({ session }) => {
               <span>ادمین</span>
             </Link>
 
-            // <Link 
-            //   href={"/admin/glass-orders"}   
-            //   onClick={() => { setClose(!close); }}
-            //   className={" profile-link"} >
-            //   <span>سفارشات شیشه</span>
-            // </Link>
+            <Link 
+              href={"/invoice"}   
+              onClick={() => { setClose(!close); }}
+              className={" profile-link"} >
+              <span>فاکتور</span>
+            </Link>
+
+            <Link 
+              href={"/contract"}   
+              onClick={() => { setClose(!close); }}
+              className={" profile-link"} >
+              <span>قرار داد</span>
+            </Link>
+          </>
         )}
 
         <div>
