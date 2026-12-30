@@ -220,7 +220,7 @@ export const ContractEditor = () => {
       setMessage('قرارداد ذخیره شد.')
       if (!id) {
         loaded.current = doc.id
-        router.replace(`${config.routes.admin}/collections/contracts/${doc.id}`)
+        router.replace(`${config.routes.admin}/collections/contracts/${doc.id}` as any)
       }
       return doc.id
     } catch {

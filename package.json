@@ -3,19 +3,20 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev --turbopack",
-    "dev:no-turbo": "next dev",
-    "start": "next start",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit",
-    "generate:types": "payload generate:types",
-    "generate:importmap": "payload generate:importmap",
-    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload"
-  },
+"scripts": {
+  "dev": "next dev --turbopack",
+  "dev:no-turbo": "next dev",
+  "build": "next build",
+  "start": "next start",
+  "lint": "eslint .",
+  "lint:fix": "eslint . --fix",
+  "format": "prettier --write .",
+  "format:check": "prettier --check .",
+  "typecheck": "tsc --noEmit",
+  "generate:types": "payload generate:types",
+  "generate:importmap": "payload generate:importmap",
+  "payload": "cross-env NODE_OPTIONS=--no-deprecation payload"
+},
   "dependencies": {
     "@ai-stack/payloadcms": "^4.0.1",
     "@better-auth/api-key": "^1.7.14",
