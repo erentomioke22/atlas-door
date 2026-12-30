@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 interface ModalProps {
   open: boolean
-  onClose: () => void
+  onCloseAction: () => void
   title?: string
   description?: string
   children: React.ReactNode
@@ -23,31 +23,33 @@ const sizes = {
 
 export function Modal({
   open,
-  onClose,
+  onCloseAction,
   title,
   description,
   children,
   size = 'md',
   className,
 }: ModalProps) {
+
+  
   useEffect(() => {
     if (!open) return
-    const onEsc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onEsc = (e: KeyboardEvent) => e.key === 'Escape' && onCloseAction()
     document.addEventListener('keydown', onEsc)
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onEsc)
       document.body.style.overflow = 'auto'
     }
-  }, [open, onClose])
+  }, [open, onCloseAction])
 
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
-        onClick={onClose}
+        onClick={onCloseAction}
       />
       <div
         className={cn(
@@ -64,7 +66,7 @@ export function Modal({
               {description && <p className="text-sm text-neutral-500 mt-1">{description}</p>}
             </div>
             <button
-              onClick={onClose}
+              onClick={onCloseAction}
               className="rounded-lg p-1.5 hover:bg-lcard dark:hover:bg-dcard transition-colors"
               aria-label="close"
             >

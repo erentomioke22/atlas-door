@@ -17,10 +17,12 @@ import DiscountCountdown from '@/components/cart/DiscountCountdown'
 import { syncCartInventory } from '@/actions/sync-cart-inventory'
 import { CheckoutForm } from '@/components/checkout/CheckoutForm'
 import { useLinkCart } from '@/hook/useLinkCart'
-
+import { Modal } from '../ui/Modal'
+import { ProductVariantLite } from '@/lib/types'
 interface Props {
   session: ServerSession
 }
+
 
 function getRelation(value: any) {
   return value && typeof value === 'object' ? value : null
@@ -736,62 +738,46 @@ export default function CartPageClient({ session }: Props) {
         </aside>
       </div>
 
-      {(confirmDelete || confirmClear) && (
-        <div
-          className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              if (!processing && !clearing) {
-                setConfirmDelete(null)
-                setConfirmClear(false)
-              }
-            }
-          }}
-        >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-neutral-900 p-6 shadow-xl space-y-5"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-red-100 dark:bg-red-950 flex items-center justify-center">
-                <FaTrash className="text-red-500" />
-              </div>
+<Modal
+  open={Boolean(confirmDelete || confirmClear)}
+  onCloseAction={() => {
+    if (processing || clearing) return
 
-              <h3 className="font-bold text-lg">تأیید حذف</h3>
-            </div>
+    setConfirmDelete(null)
+    setConfirmClear(false)
+  }}
+  title="تأیید حذف"
+  description={
+    confirmClear
+      ? 'آیا مطمئن هستید که می‌خواهید تمام محصولات سبد خرید را حذف کنید؟'
+      : `آیا از حذف «${confirmDelete?.title ?? ''}» از سبد خرید مطمئن هستید؟`
+  }
+  size="sm"
+  className="space-y-5"
+>
+  <div className="flex gap-3">
+    <button
+      type="button"
+      onClick={() => {
+        setConfirmDelete(null)
+        setConfirmClear(false)
+      }}
+      disabled={!!processing || clearing}
+      className="flex-1 rounded-xl border py-3 text-sm disabled:opacity-50"
+    >
+      انصراف
+    </button>
 
-            <p className="text-sm text-neutral-500 leading-7">
-              {confirmClear
-                ? 'آیا مطمئن هستید که می‌خواهید تمام محصولات سبد خرید را حذف کنید؟'
-                : `آیا از حذف «${confirmDelete?.title}» از سبد خرید مطمئن هستید؟`}
-            </p>
-
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmDelete(null)
-                  setConfirmClear(false)
-                }}
-                disabled={!!processing || clearing}
-                className="flex-1 rounded-xl border py-3 text-sm disabled:opacity-50"
-              >
-                انصراف
-              </button>
-
-              <button
-                type="button"
-                onClick={confirmClear ? handleClearCart : handleConfirmDelete}
-                disabled={!!processing || clearing}
-                className="flex-1 rounded-xl bg-red-600 text-white py-3 text-sm disabled:opacity-50"
-              >
-                {processing || clearing ? 'در حال حذف...' : 'بله، حذف شود'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+    <button
+      type="button"
+      onClick={confirmClear ? handleClearCart : handleConfirmDelete}
+      disabled={!!processing || clearing}
+      className="flex-1 rounded-xl bg-red-600 text-white py-3 text-sm disabled:opacity-50"
+    >
+      {processing || clearing ? 'در حال حذف...' : 'بله، حذف شود'}
+    </button>
+  </div>
+</Modal>
     </main>
   )
 }

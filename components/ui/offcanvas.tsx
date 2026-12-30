@@ -29,7 +29,6 @@ const Offcanvas: React.FC<OffcanvasProps> = ({
   navbarSetIsOpen,
   disabled,
   closeOnEscape = true,
-  closeOnBackdrop = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
 
