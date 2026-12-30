@@ -1,12 +1,12 @@
 // components/posts/RelatedPosts.tsx
-'use client';
+'use client'
 
-import PostCard from '@/components/posts/postCard';
-import EmblaCarousel from '@/components/ui/carousel/carousel';
-import { PostLite } from '@/lib/types';
+import PostCard from '@/components/posts/postCard'
+import EmblaCarousel from '@/components/ui/carousel/carousel'
+import { PostLite } from '@/lib/types'
 
 interface RelatedPostsProps {
-  posts: PostLite[];
+  posts: PostLite[]
 }
 
 export default function RelatedPosts({ posts }: RelatedPostsProps) {
@@ -15,7 +15,7 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
       <p className="text-center text-neutral-500 dark:text-neutral-400 h-52 flex flex-col justify-center items-center">
         هیچ مقاله مرتبطی یافت نشد
       </p>
-    );
+    )
   }
 
   return (
@@ -33,5 +33,5 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
         </div>
       ))}
     </EmblaCarousel>
-  );
+  )
 }

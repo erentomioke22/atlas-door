@@ -13,8 +13,7 @@ const canCreateInvoice: Access = async ({ req }) => {
   return isAuthenticated({ req } as any)
 }
 
-const options = (...pairs: [string, string][]) =>
-  pairs.map(([value, label]) => ({ value, label }))
+const options = (...pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }))
 
 const documentTypeOptions = options(
   ['proforma', 'پیش‌فاکتور'],
@@ -41,9 +40,10 @@ const paymentMethodOptions = options(
   ['cheque', 'چک'],
   ['other', 'سایر'],
 )
-const unitOptions = ['متر مربع', 'متر طول', 'عدد', 'کیلوگرم', 'دستگاه', 'سرویس'].map(
-  (value) => ({ value, label: value }),
-)
+const unitOptions = ['متر مربع', 'متر طول', 'عدد', 'کیلوگرم', 'دستگاه', 'سرویس'].map((value) => ({
+  value,
+  label: value,
+}))
 const paymentRecordTypeOptions = options(
   ['payment', 'پرداخت / دریافت وجه'],
   ['refund', 'برگشت وجه'],
@@ -103,8 +103,7 @@ const signatureField = (name: string, label: string): Field => ({
   admin: { components: { Field: '/components/admin/SignatureField#SignatureField' } },
 })
 
-const relationId = (value: any) =>
-  value && typeof value === 'object' ? value.id : value
+const relationId = (value: any) => (value && typeof value === 'object' ? value.id : value)
 
 function calculateInvoice(data: any) {
   const items: any[] = Array.isArray(data.items) ? data.items : []
@@ -134,9 +133,7 @@ function calculateInvoice(data: any) {
   }
 
   const sumOf = (type: string) =>
-    payments
-      .filter((p) => p.type === type)
-      .reduce((sum, p) => sum + Number(p.amount), 0)
+    payments.filter((p) => p.type === type).reduce((sum, p) => sum + Number(p.amount), 0)
 
   const receivedAmount = sumOf('payment')
   const refundedAmount = sumOf('refund')
@@ -149,10 +146,7 @@ function calculateInvoice(data: any) {
   const cancelled = data.documentStatus === 'cancelled'
 
   if (cancelled && paidAmount > 0) {
-    throw new APIError(
-      'برای لغو فاکتور ابتدا باید تمام مبالغ پرداخت‌شده برگشت داده شوند.',
-      400,
-    )
+    throw new APIError('برای لغو فاکتور ابتدا باید تمام مبالغ پرداخت‌شده برگشت داده شوند.', 400)
   }
 
   const remainingAmount = cancelled ? 0 : Math.max(0, total - paidAmount)
@@ -257,10 +251,8 @@ export const Invoices: CollectionConfig = {
         if (!data) return data
 
         // توکن فقط در سرور ساخته می‌شود و از ورودی کاربر پذیرفته نمی‌شود
-        const oldToken =
-          operation === 'update' ? originalDoc?.publicAccessToken : undefined
-        const enabled =
-          data.enablePublicLink ?? originalDoc?.enablePublicLink ?? true
+        const oldToken = operation === 'update' ? originalDoc?.publicAccessToken : undefined
+        const enabled = data.enablePublicLink ?? originalDoc?.enablePublicLink ?? true
         data.publicAccessToken =
           oldToken || (enabled ? randomBytes(16).toString('base64url') : null)
 
@@ -404,14 +396,23 @@ export const Invoices: CollectionConfig = {
                     '',
                   ),
                   { name: 'unit', type: 'select', options: unitOptions, label: 'واحد اندازه‌گیری' },
-                  numberField('unitPrice', 'قیمت واحد', { required: true, min: 0, defaultValue: 0 }),
+                  numberField('unitPrice', 'قیمت واحد', {
+                    required: true,
+                    min: 0,
+                    defaultValue: 0,
+                  }),
                 ],
               },
             ]),
 
             section('محاسبات مالی', [
               numberField('subtotal', 'جمع اقلام', readOnly),
-              { name: 'discountEnabled', type: 'checkbox', defaultValue: false, label: 'اعمال تخفیف' },
+              {
+                name: 'discountEnabled',
+                type: 'checkbox',
+                defaultValue: false,
+                label: 'اعمال تخفیف',
+              },
               numberField('discountAmount', 'مبلغ تخفیف', {
                 min: 0,
                 defaultValue: 0,
@@ -430,7 +431,12 @@ export const Invoices: CollectionConfig = {
                 '٪',
               ),
               numberField('taxAmount', 'مبلغ مالیات', readOnly),
-              { name: 'shippingEnabled', type: 'checkbox', defaultValue: false, label: 'اعمال هزینه حمل' },
+              {
+                name: 'shippingEnabled',
+                type: 'checkbox',
+                defaultValue: false,
+                label: 'اعمال هزینه حمل',
+              },
               numberField('shippingAmount', 'مبلغ حمل و نقل', {
                 min: 0,
                 defaultValue: 0,
@@ -462,7 +468,12 @@ export const Invoices: CollectionConfig = {
                     defaultValue: () => new Date().toISOString(),
                     label: 'تاریخ تراکنش',
                   },
-                  { name: 'method', type: 'select', options: paymentMethodOptions, label: 'روش پرداخت' },
+                  {
+                    name: 'method',
+                    type: 'select',
+                    options: paymentMethodOptions,
+                    label: 'روش پرداخت',
+                  },
                   { name: 'trackingNumber', type: 'text', label: 'شماره پیگیری' },
                   { name: 'description', type: 'textarea', label: 'توضیحات' },
                 ],

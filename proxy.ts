@@ -1,16 +1,14 @@
-
-
 // export async function proxy(request: NextRequest) {
 //   const { pathname, searchParams } = request.nextUrl;
 //   const ADMIN_PATHS = ['/admin', 'adminOrders'];
-  
+
 //   if (searchParams.get('redirected') === 'true') {
 //     return NextResponse.next();
 //   }
 
 //   // const session = await getServerSession(headers: request.headers);
 //   const session = await auth.api.getSession({
-//     headers: request.headers 
+//     headers: request.headers
 //   });
 //   console.log(session)
 //   const pathSegments = pathname.split('/').filter(Boolean);
@@ -36,7 +34,7 @@
 //     loginUrl.searchParams.set('callbackUrl', request.url);
 //     return NextResponse.redirect(loginUrl);
 //   }
-  
+
 //   if (session.user.role !== 'admin') {
 //     return NextResponse.redirect(new URL("/not-authorized", request.url));
 //   }
@@ -60,53 +58,51 @@
 //   return NextResponse.next();
 // }
 
-
-
-import { NextRequest, NextResponse } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
+import { NextRequest, NextResponse } from 'next/server'
+import { getSessionCookie } from 'better-auth/cookies'
 
 export async function proxy(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
-  const ADMIN_PATHS = ['/admin', 'adminOrders'];
+  const { pathname, searchParams } = request.nextUrl
+  const ADMIN_PATHS = ['/admin', 'adminOrders']
 
   if (searchParams.get('redirected') === 'true') {
-    return NextResponse.next();
+    return NextResponse.next()
   }
 
   // فقط چک وجود کوکی - سریع و بدون دیتابیس
-  const sessionCookie = getSessionCookie(request);
-  const pathSegments = pathname.split('/').filter(Boolean);
+  const sessionCookie = getSessionCookie(request)
+  const pathSegments = pathname.split('/').filter(Boolean)
 
   if (pathname.startsWith('/admin') || ADMIN_PATHS.includes(pathSegments[1])) {
     if (!sessionCookie) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set('callbackUrl', request.url);
-      return NextResponse.redirect(loginUrl);
+      const loginUrl = new URL('/login', request.url)
+      loginUrl.searchParams.set('callbackUrl', request.url)
+      return NextResponse.redirect(loginUrl)
     }
-    return NextResponse.next();
+    return NextResponse.next()
   }
 
   if (pathSegments.length === 2) {
-    const protectedPaths = ['setting', 'orders', 'delivered', 'bag'];
+    const protectedPaths = ['setting', 'orders', 'delivered', 'bag']
     if (protectedPaths.includes(pathSegments[1])) {
       if (!sessionCookie) {
-        const loginUrl = new URL("/login", request.url);
-        loginUrl.searchParams.set('callbackUrl', request.url);
-        return NextResponse.redirect(loginUrl);
+        const loginUrl = new URL('/login', request.url)
+        loginUrl.searchParams.set('callbackUrl', request.url)
+        return NextResponse.redirect(loginUrl)
       }
     }
   }
 
-  return NextResponse.next();
+  return NextResponse.next()
 }
 
 export const config = {
   matcher: [
-    "/admin/:path*",
-    "/:userName/setting",
-    "/:userName/orders",
-    "/:userName/delivered",
-    "/:userName/bag",
-    "/:userName/adminOrders"
-  ]
-};
+    '/admin/:path*',
+    '/:userName/setting',
+    '/:userName/orders',
+    '/:userName/delivered',
+    '/:userName/bag',
+    '/:userName/adminOrders',
+  ],
+}

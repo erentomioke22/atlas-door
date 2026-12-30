@@ -1,5 +1,5 @@
 // components/Navbar.js
-'use client';
+'use client'
 
 import React from 'react'
 import Dropdown from './Dropdown'
@@ -14,11 +14,24 @@ type DropDrawerProps = {
   disabled?: boolean
 }
 
-const DropDrawer: React.FC<DropDrawerProps> = ({ children, title, btnStyle, className, close, disabled }) => {
+const DropDrawer: React.FC<DropDrawerProps> = ({
+  children,
+  title,
+  btnStyle,
+  className,
+  close,
+  disabled,
+}) => {
   return (
     <div>
       <div className="hidden sm:block">
-        <Dropdown title={title} close={close} className={className} disabled={disabled} btnStyle={btnStyle}>
+        <Dropdown
+          title={title}
+          close={close}
+          className={className}
+          disabled={disabled}
+          btnStyle={btnStyle}
+        >
           {children}
         </Dropdown>
       </div>

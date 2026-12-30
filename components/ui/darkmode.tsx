@@ -1,76 +1,71 @@
-"use client";
+'use client'
 
-import React, { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
-import { IoSunny, IoMoon } from "react-icons/io5";
-import { FaRobot } from "react-icons/fa6";
-import { Button } from "./button";
+import React, { useState, useEffect } from 'react'
+import { useTheme } from 'next-themes'
+import { IoSunny, IoMoon } from 'react-icons/io5'
+import { FaRobot } from 'react-icons/fa6'
+import { Button } from './button'
 
 type DarkmodeProps = {
-  name?: boolean;
-};
+  name?: boolean
+}
 
 const Darkmode: React.FC<DarkmodeProps> = ({ name }) => {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    setMounted(true)
+  }, [])
 
   if (!mounted) {
     return (
-      <Button
-        variant={name ? "darkMode" : "home"}
-        type="button"
-        title="darkmode button"
-      >
+      <Button variant={name ? 'darkMode' : 'home'} type="button" title="darkmode button">
         {name && <span>سيستم</span>}
-        <div className="text-xl my-auto sm:text-lg w-5 h-5" />{" "}
-        {/* Placeholder */}
+        <div className="text-xl my-auto sm:text-lg w-5 h-5" /> {/* Placeholder */}
       </Button>
-    );
+    )
   }
 
   return (
     <Button
-      variant={name ? "darkMode" : "home"}
+      variant={name ? 'darkMode' : 'home'}
       onClick={() => {
         setTheme(
-          theme === "light"
-            ? "dark"
-            : theme === "dark"
-            ? "system"
-            : theme === "system"
-            ? "light"
-            : "system"
-        );
+          theme === 'light'
+            ? 'dark'
+            : theme === 'dark'
+              ? 'system'
+              : theme === 'system'
+                ? 'light'
+                : 'system',
+        )
       }}
       type="button"
       title="darkmode button"
     >
       {name && (
         <span>
-          {theme === "light"
-            ? "روشن"
-            : theme === "dark"
-            ? "تاريک"
-            : theme === "system"
-            ? "سيستم"
-            : "روشن"}
+          {theme === 'light'
+            ? 'روشن'
+            : theme === 'dark'
+              ? 'تاريک'
+              : theme === 'system'
+                ? 'سيستم'
+                : 'روشن'}
         </span>
       )}
-      {theme === "light" ? (
+      {theme === 'light' ? (
         <IoSunny className="text-xl my-auto sm:text-lg" />
-      ) : theme === "dark" ? (
+      ) : theme === 'dark' ? (
         <IoMoon className="text-xl my-auto sm:text-lg" />
-      ) : theme === "system" ? (
+      ) : theme === 'system' ? (
         <FaRobot className="text-xl my-auto sm:text-lg" />
       ) : (
         <IoSunny className="text-xl my-auto sm:text-lg" />
       )}
     </Button>
-  );
-};
+  )
+}
 
-export default Darkmode;
+export default Darkmode

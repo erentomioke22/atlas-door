@@ -2,34 +2,18 @@ import { Font } from '@react-pdf/renderer'
 import path from 'node:path'
 import fs from 'node:fs'
 
-const fontsDirectory = path.join(
-  process.cwd(),
-  'public',
-  'fonts',
-)
+const fontsDirectory = path.join(process.cwd(), 'public', 'fonts')
 
-const regularFontPath = path.join(
-  fontsDirectory,
-  'Vazirmatn-Regular.ttf',
-)
+const regularFontPath = path.join(fontsDirectory, 'Vazirmatn-Regular.ttf')
 
-const boldFontPath = path.join(
-  fontsDirectory,
-  'Vazirmatn-Bold.ttf',
-)
-
-
+const boldFontPath = path.join(fontsDirectory, 'Vazirmatn-Bold.ttf')
 
 if (!fs.existsSync(regularFontPath)) {
-  throw new Error(
-    `Regular font not found: ${regularFontPath}`,
-  )
+  throw new Error(`Regular font not found: ${regularFontPath}`)
 }
 
 if (!fs.existsSync(boldFontPath)) {
-  throw new Error(
-    `Bold font not found: ${boldFontPath}`,
-  )
+  throw new Error(`Bold font not found: ${boldFontPath}`)
 }
 
 Font.register({

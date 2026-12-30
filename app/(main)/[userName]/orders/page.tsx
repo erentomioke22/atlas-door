@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getPayload } from '@/lib/payload'
@@ -89,14 +88,10 @@ export default async function Page() {
 
     items: (order.items ?? []).map((item) => {
       const product =
-        typeof item.product === 'object' && item.product !== null
-          ? item.product
-          : null
+        typeof item.product === 'object' && item.product !== null ? item.product : null
 
       const variant =
-        typeof item.variant === 'object' && item.variant !== null
-          ? item.variant
-          : null
+        typeof item.variant === 'object' && item.variant !== null ? item.variant : null
 
       return {
         id: item.id ?? '',
@@ -114,5 +109,3 @@ export default async function Page() {
     </div>
   )
 }
-
- 

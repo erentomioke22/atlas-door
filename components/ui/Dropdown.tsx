@@ -9,7 +9,14 @@ type DropdownProps = {
   disabled?: boolean
 }
 
-const Dropdown: React.FC<DropdownProps> = ({ children, title, close, className, btnStyle, disabled }) => {
+const Dropdown: React.FC<DropdownProps> = ({
+  children,
+  title,
+  close,
+  className,
+  btnStyle,
+  disabled,
+}) => {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement | null>(null)
   const [isUp, setIsUp] = useState(false)
@@ -51,26 +58,23 @@ const Dropdown: React.FC<DropdownProps> = ({ children, title, close, className, 
         type="button"
         className={`${btnStyle} focus:outline-none disabled:cursor-not-allowed hover:brightness-95 dark:hover:brightness-120  duration-200`}
         disabled={disabled}
-        title='dropdown button'
+        title="dropdown button"
       >
         {title}
       </button>
       <div
         className={`transition-all duration-150 ease-in-out transform  ${
-          isOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible pointer-events-none'
+          isOpen
+            ? 'opacity-100 scale-100 visible'
+            : 'opacity-0 scale-95 invisible pointer-events-none'
         } ${className} absolute mt-1 rounded-3xl max-w-[calc(100vw-20px)]   shadow-sm py-5 bg-white dark:bg-black z-50 ring-1 ring-lcard dark:ring-dcard 
         ${isUp ? 'bottom-full ' : ''}  
         `}
       >
-        <div>
-          {children}
-        </div>
+        <div>{children}</div>
       </div>
     </div>
   )
 }
 
-export default Dropdown;
-
-
-
+export default Dropdown

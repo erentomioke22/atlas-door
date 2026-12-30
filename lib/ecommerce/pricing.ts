@@ -32,11 +32,7 @@ function getDiscountResult(
     isDiscountActive: false,
   }
 
-  if (
-    !Number.isFinite(originalPrice) ||
-    originalPrice <= 0 ||
-    discount.discountEnabled !== true
-  ) {
+  if (!Number.isFinite(originalPrice) || originalPrice <= 0 || discount.discountEnabled !== true) {
     return inactive
   }
 
@@ -60,17 +56,11 @@ function getDiscountResult(
 
   const percent = Number(discount.discountValue)
 
-  if (
-    !Number.isFinite(percent) ||
-    percent <= 0 ||
-    percent > 100
-  ) {
+  if (!Number.isFinite(percent) || percent <= 0 || percent > 100) {
     return inactive
   }
 
-  const discountAmount = Math.round(
-    (originalPrice * percent) / 100,
-  )
+  const discountAmount = Math.round((originalPrice * percent) / 100)
 
   return {
     originalPrice,
@@ -82,10 +72,7 @@ function getDiscountResult(
   }
 }
 
-export function calculateDiscount(
-  item: DiscountableItem,
-  now?: Date,
-): DiscountResult
+export function calculateDiscount(item: DiscountableItem, now?: Date): DiscountResult
 
 export function calculateDiscount(
   originalPrice: number,
@@ -99,15 +86,9 @@ export function calculateDiscount(
   providedDate?: Date,
 ): DiscountResult {
   if (typeof itemOrPrice === 'number') {
-    const discount =
-      discountOrDate instanceof Date
-        ? {}
-        : discountOrDate ?? {}
+    const discount = discountOrDate instanceof Date ? {} : (discountOrDate ?? {})
 
-    const now =
-      discountOrDate instanceof Date
-        ? discountOrDate
-        : providedDate ?? new Date()
+    const now = discountOrDate instanceof Date ? discountOrDate : (providedDate ?? new Date())
 
     return getDiscountResult(itemOrPrice, discount, now)
   }
@@ -115,8 +96,6 @@ export function calculateDiscount(
   return getDiscountResult(
     Number(itemOrPrice.priceInIRR ?? 0),
     itemOrPrice,
-    discountOrDate instanceof Date
-      ? discountOrDate
-      : new Date(),
+    discountOrDate instanceof Date ? discountOrDate : new Date(),
   )
 }

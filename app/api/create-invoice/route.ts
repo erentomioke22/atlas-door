@@ -242,10 +242,7 @@ export async function POST(request: NextRequest) {
       accountNumber: body.accountNumber || '',
     }
 
-    const req = await createLocalReq(
-      { user, req: { headers: request.headers } },
-      payload,
-    )
+    const req = await createLocalReq({ user, req: { headers: request.headers } }, payload)
 
     const doc = await payload.create({
       collection: 'invoices',

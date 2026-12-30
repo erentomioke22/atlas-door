@@ -1,14 +1,17 @@
-
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
 import { useField } from '@payloadcms/ui'
 
-type MediaValue = {
-  id?: string | number
-  url?: string | null
-  filename?: string | null
-} | string | number | null
+type MediaValue =
+  | {
+      id?: string | number
+      url?: string | null
+      filename?: string | null
+    }
+  | string
+  | number
+  | null
 
 export const SignatureField: React.FC = () => {
   const { value, setValue } = useField<MediaValue>()
@@ -31,26 +34,18 @@ export const SignatureField: React.FC = () => {
         return
       }
 
-      if (
-        typeof value === 'string' ||
-        typeof value === 'number'
-      ) {
+      if (typeof value === 'string' || typeof value === 'number') {
         const id = String(value)
 
-        if (
-          id.startsWith('/') ||
-          id.startsWith('http://') ||
-          id.startsWith('https://')
-        ) {
+        if (id.startsWith('/') || id.startsWith('http://') || id.startsWith('https://')) {
           setImageURL(id)
           return
         }
 
         try {
-          const response = await fetch(
-            `/api/media/${encodeURIComponent(id)}?depth=0`,
-            { credentials: 'same-origin' },
-          )
+          const response = await fetch(`/api/media/${encodeURIComponent(id)}?depth=0`, {
+            credentials: 'same-origin',
+          })
 
           if (!response.ok) {
             throw new Error('دریافت تصویر ناموفق بود.')
@@ -106,11 +101,7 @@ export const SignatureField: React.FC = () => {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(
-          result?.errors?.[0]?.message ||
-          result?.message ||
-          'آپلود تصویر انجام نشد.',
-        )
+        throw new Error(result?.errors?.[0]?.message || result?.message || 'آپلود تصویر انجام نشد.')
       }
 
       const media = result.doc ?? result
@@ -122,19 +113,13 @@ export const SignatureField: React.FC = () => {
       setValue(media.id)
       setMessage('تصویر با موفقیت ذخیره شد.')
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'خطا در ذخیره تصویر.',
-      )
+      setMessage(error instanceof Error ? error.message : 'خطا در ذخیره تصویر.')
     } finally {
       setUploading(false)
     }
   }
 
-  const getPoint = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  const getPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current
     if (!canvas) return null
 
@@ -146,9 +131,7 @@ export const SignatureField: React.FC = () => {
     }
   }
 
-  const startDrawing = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  const startDrawing = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (uploading) return
 
     const canvas = canvasRef.current
@@ -173,9 +156,7 @@ export const SignatureField: React.FC = () => {
     setHasInk(true)
   }
 
-  const draw = (
-    event: React.PointerEvent<HTMLCanvasElement>,
-  ) => {
+  const draw = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return
 
     const canvas = canvasRef.current
@@ -214,24 +195,17 @@ export const SignatureField: React.FC = () => {
       return
     }
 
-    canvas.toBlob(
-      async (blob) => {
-        if (!blob) {
-          setMessage('ساخت تصویر ناموفق بود.')
-          return
-        }
+    canvas.toBlob(async (blob) => {
+      if (!blob) {
+        setMessage('ساخت تصویر ناموفق بود.')
+        return
+      }
 
-        const file = new File(
-          [blob],
-          `invoice-signature-${Date.now()}.png`,
-          { type: 'image/png' },
-        )
+      const file = new File([blob], `invoice-signature-${Date.now()}.png`, { type: 'image/png' })
 
-        await uploadToMedia(file)
-        clearCanvas()
-      },
-      'image/png',
-    )
+      await uploadToMedia(file)
+      clearCanvas()
+    }, 'image/png')
   }
 
   // حذف ارتباط تصویر از فاکتور
@@ -266,9 +240,7 @@ export const SignatureField: React.FC = () => {
       </div>
 
       <div>
-        <label style={{ fontSize: 13, fontWeight: 600 }}>
-          آپلود تصویر مهر یا امضا
-        </label>
+        <label style={{ fontSize: 13, fontWeight: 600 }}>آپلود تصویر مهر یا امضا</label>
 
         <input
           type="file"
@@ -292,9 +264,7 @@ export const SignatureField: React.FC = () => {
       </div>
 
       <div>
-        <label style={{ fontSize: 13, fontWeight: 600 }}>
-          رسم دستی مهر یا امضا
-        </label>
+        <label style={{ fontSize: 13, fontWeight: 600 }}>رسم دستی مهر یا امضا</label>
 
         <canvas
           ref={canvasRef}
@@ -326,19 +296,11 @@ export const SignatureField: React.FC = () => {
             flexWrap: 'wrap',
           }}
         >
-          <button
-            type="button"
-            onClick={clearCanvas}
-            disabled={uploading || !hasInk}
-          >
+          <button type="button" onClick={clearCanvas} disabled={uploading || !hasInk}>
             پاک کردن کادر
           </button>
 
-          <button
-            type="button"
-            onClick={() => void saveDrawing()}
-            disabled={uploading || !hasInk}
-          >
+          <button type="button" onClick={() => void saveDrawing()} disabled={uploading || !hasInk}>
             {uploading ? 'در حال ذخیره...' : 'ذخیره مهر یا امضا'}
           </button>
         </div>
@@ -351,9 +313,7 @@ export const SignatureField: React.FC = () => {
             paddingTop: 12,
           }}
         >
-          <p style={{ fontSize: 13, fontWeight: 600 }}>
-            تصویر فعلی ثبت‌شده:
-          </p>
+          <p style={{ fontSize: 13, fontWeight: 600 }}>تصویر فعلی ثبت‌شده:</p>
 
           <div
             style={{
@@ -378,11 +338,7 @@ export const SignatureField: React.FC = () => {
           </div>
 
           <div style={{ marginTop: 10 }}>
-            <button
-              type="button"
-              onClick={removeImage}
-              disabled={uploading}
-            >
+            <button type="button" onClick={removeImage} disabled={uploading}>
               حذف تصویر از فاکتور
             </button>
           </div>

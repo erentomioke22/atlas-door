@@ -1,90 +1,74 @@
-'use client';
+'use client'
 
-import React, { useEffect } from 'react';
-import { IoNotificationsSharp } from 'react-icons/io5';
-import InfiniteScrollContainer from '@/components/InfiniteScrollContainer';
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
-import Notification from './notification';
-import axios from 'axios';
-import { toast } from 'sonner';
-import LoadingNotifications from './ui/loading/loadingNotifications';
-import DropDrawer from './ui/dropdrawer';
-import type { NotificationsPage } from '@/lib/types'; // ← اینجا
+import React, { useEffect } from 'react'
+import { IoNotificationsSharp } from 'react-icons/io5'
+import InfiniteScrollContainer from '@/components/InfiniteScrollContainer'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import Notification from './notification'
+import axios from 'axios'
+import { toast } from 'sonner'
+import LoadingNotifications from './ui/loading/loadingNotifications'
+import DropDrawer from './ui/dropdrawer'
+import type { NotificationsPage } from '@/lib/types' // ← اینجا
 
 function Notifications() {
-  const queryClient = useQueryClient();
-  const queryKey = ['notifications'] as const;
+  const queryClient = useQueryClient()
+  const queryKey = ['notifications'] as const
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetching,
-    isFetchingNextPage,
-    status,
-  } = useInfiniteQuery<NotificationsPage>({
-    queryKey,
-    queryFn: async ({ pageParam }) => {
-      const response = await axios.get<NotificationsPage>(
-        '/api/notifications',
-        {
+  const { data, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, status } =
+    useInfiniteQuery<NotificationsPage>({
+      queryKey,
+      queryFn: async ({ pageParam }) => {
+        const response = await axios.get<NotificationsPage>('/api/notifications', {
           params: pageParam ? { cursor: pageParam } : {},
-        },
-      );
-      return response.data;
-    },
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-  });
+        })
+        return response.data
+      },
+      initialPageParam: null as string | null,
+      getNextPageParam: (lastPage) => lastPage.nextCursor,
+    })
 
   const markAsReadMutation = useMutation({
     mutationFn: () => axios.patch('/api/notifications/mark-as-read'),
     onSuccess: () => {
       queryClient.setQueryData(['unread-notification-count'], {
         unreadCount: 0,
-      });
+      })
     },
     onError: (error) => {
-      console.error('Failed to mark notifications as read', error);
+      console.error('Failed to mark notifications as read', error)
     },
-  });
+  })
 
   const deleteMutation = useMutation({
     mutationFn: () => axios.delete('/api/notifications'),
     onSuccess: async () => {
-      await queryClient.cancelQueries({ queryKey });
-      await queryClient.invalidateQueries({ queryKey });
-      toast.success('پیام‌ها با موفقیت حذف شدند');
+      await queryClient.cancelQueries({ queryKey })
+      await queryClient.invalidateQueries({ queryKey })
+      toast.success('پیام‌ها با موفقیت حذف شدند')
     },
     onError: (error: any) => {
       if (error.response?.data?.error) {
-        toast.error(error.response.data.error);
+        toast.error(error.response.data.error)
       } else {
-        toast.error('مشکلی در برقراری ارتباط وجود دارد');
+        toast.error('مشکلی در برقراری ارتباط وجود دارد')
       }
     },
-  });
+  })
 
   useEffect(() => {
     if (status === 'success' && (data?.pages[0]?.unreadCount ?? 0) > 0) {
-      markAsReadMutation.mutate();
+      markAsReadMutation.mutate()
     }
-  }, [status, data?.pages, markAsReadMutation]);
+  }, [status, data?.pages, markAsReadMutation])
 
-  const notifications =
-    data?.pages.flatMap((page) => page.notifications) || [];
-  const unreadCount = data?.pages[0]?.unreadCount ?? 0;
+  const notifications = data?.pages.flatMap((page) => page.notifications) || []
+  const unreadCount = data?.pages[0]?.unreadCount ?? 0
 
   return (
     <DropDrawer
       title={
-        <IoNotificationsSharp
-          className={unreadCount > 0 ? 'text-redorange animate-pulse' : ''}
-        />
+        <IoNotificationsSharp className={unreadCount > 0 ? 'text-redorange animate-pulse' : ''} />
       }
       btnStyle="bg-lcard dark:bg-dcard dark:text-white text-lg p-2 rounded-lg text-black relative"
       className="-right-12 px-3 w-88 max-h-96 overflow-y-scroll"
@@ -145,7 +129,7 @@ function Notifications() {
         </div>
       </InfiniteScrollContainer>
     </DropDrawer>
-  );
+  )
 }
 
-export default Notifications;
+export default Notifications

@@ -1,29 +1,29 @@
 // app/(main)/search/page.tsx
-import { Metadata } from 'next';
-import SearchResultsPage from '@/components/searchResultsPage';
-import { getPayload } from 'payload';
-import configPromise from '@payload-config';
-import type { PostLite, ProductLite } from '@/lib/types';
-import { mapProduct } from '@/lib/productMapper';
+import { Metadata } from 'next'
+import SearchResultsPage from '@/components/searchResultsPage'
+import { getPayload } from 'payload'
+import configPromise from '@payload-config'
+import type { PostLite, ProductLite } from '@/lib/types'
+import { mapProduct } from '@/lib/productMapper'
 
 export const metadata: Metadata = {
   title: 'جستجو | اطلس در',
   robots: { index: false, follow: false },
-};
+}
 
 function mediaUrl(media: any): string | undefined {
-  if (!media) return undefined;
-  if (typeof media === 'string') return media;
-  if (typeof media === 'object' && media.url) return media.url;
-  return undefined;
+  if (!media) return undefined
+  if (typeof media === 'string') return media
+  if (typeof media === 'object' && media.url) return media.url
+  return undefined
 }
 
 interface PageProps {
-  searchParams: Promise<{ q?: string; type?: string }>;
+  searchParams: Promise<{ q?: string; type?: string }>
 }
 
 export default async function SearchPage({ searchParams }: PageProps) {
-  const { q = '' } = await searchParams;
+  const { q = '' } = await searchParams
 
   if (q.length < 2) {
     return (
@@ -32,10 +32,10 @@ export default async function SearchPage({ searchParams }: PageProps) {
         <h1 className="text-2xl font-bold">جستجو</h1>
         <p className="text-neutral-500">برای جستجو حداقل ۲ حرف وارد کنید</p>
       </div>
-    );
+    )
   }
 
-  const payload = await getPayload({ config: configPromise });
+  const payload = await getPayload({ config: configPromise })
 
   const [postsRes, productsRes] = await Promise.all([
     payload.find({
@@ -50,7 +50,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
       limit: 20,
       depth: 2,
     }),
-  ]);
+  ])
 
   const posts: PostLite[] = postsRes.docs.map((p: any) => ({
     id: String(p.id),
@@ -75,15 +75,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
       name: t.name,
       slug: t.slug,
     })),
-  }));
+  }))
 
-  const products: ProductLite[] = productsRes.docs.map(mapProduct);
+  const products: ProductLite[] = productsRes.docs.map(mapProduct)
 
-  return (
-    <SearchResultsPage
-      query={q}
-      posts={posts}
-      products={products}
-    />
-  );
+  return <SearchResultsPage query={q} posts={posts} products={products} />
 }

@@ -1,10 +1,10 @@
 // components/ui/loading/postsSkeleton.tsx
-'use client';
+'use client'
 
-import React from 'react';
+import React from 'react'
 
 interface PostsSkeletonProps {
-  count?: number;
+  count?: number
 }
 
 export default function PostsSkeleton({ count = 9 }: PostsSkeletonProps) {
@@ -31,5 +31,5 @@ export default function PostsSkeleton({ count = 9 }: PostsSkeletonProps) {
           ))}
       </div>
     </div>
-  );
+  )
 }

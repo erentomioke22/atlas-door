@@ -1,6 +1,5 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
-
 export const orderStatusOptions = [
   { label: 'در حال پردازش', value: 'processing' },
   { label: 'ارسال شده', value: 'shipped' },
@@ -10,7 +9,6 @@ export const orderStatusOptions = [
   { label: 'بازپرداخت شده', value: 'refunded' },
   { label: 'تأیید شده', value: 'confirmed' },
 ]
-
 
 type Ref = number | string | { id: number | string } | null | undefined
 
@@ -90,9 +88,7 @@ export const syncOrderInventory: CollectionBeforeChangeHook = async ({
   data.inventoryRestored = direction === 1
 
   req.payload.logger.info({
-    msg: direction === 1
-      ? 'Order inventory restored'
-      : 'Order inventory re-reserved',
+    msg: direction === 1 ? 'Order inventory restored' : 'Order inventory re-reserved',
     orderID: originalDoc.id,
     from: prev,
     to: next,

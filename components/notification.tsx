@@ -1,20 +1,17 @@
 // components/notification.tsx
-import Link from 'next/link';
-import { IoPencil, IoBag } from 'react-icons/io5';
-import { FaMessage, FaHandshakeSimple, FaTruckFast } from 'react-icons/fa6';
-import moment from 'moment-jalaali';
-import ImageCom from './ui/Image';
-import { JSX } from 'react';
-import type {
-  NotificationItem,
-  NotificationType,
-} from '@/lib/types'; // ← ایمپورت از types
-import { Route } from 'next';
+import Link from 'next/link'
+import { IoPencil, IoBag } from 'react-icons/io5'
+import { FaMessage, FaHandshakeSimple, FaTruckFast } from 'react-icons/fa6'
+import moment from 'moment-jalaali'
+import ImageCom from './ui/Image'
+import { JSX } from 'react'
+import type { NotificationItem, NotificationType } from '@/lib/types' // ← ایمپورت از types
+import { Route } from 'next'
 
-moment.loadPersian({ usePersianDigits: true });
+moment.loadPersian({ usePersianDigits: true })
 
 interface Props {
-  notification: NotificationItem;
+  notification: NotificationItem
 }
 
 export default function Notification({ notification }: Props) {
@@ -49,18 +46,16 @@ export default function Notification({ notification }: Props) {
       message: <span>محصول جدید در فروشگاه قرار گرفت</span>,
       icon: <IoBag className="text-[14px]" />,
     },
-  };
+  }
 
   const typeData = notificationTypeMap[notification.type] ?? {
     message: <span>یک اعلان جدید دارید</span>,
     icon: <FaMessage className="text-[12px]" />,
-  };
+  }
 
-  const { message, icon } = typeData;
+  const { message, icon } = typeData
 
-  const formattedDate = moment(new Date(notification.createdAt))
-    .locale('fa')
-    .fromNow();
+  const formattedDate = moment(new Date(notification.createdAt)).locale('fa').fromNow()
 
   return (
     <div className="py-5 px-3">
@@ -74,11 +69,7 @@ export default function Notification({ notification }: Props) {
                 <ImageCom
                   className="rounded-lg h-full w-full"
                   src={notification.issuer.image}
-                  alt={
-                    notification.issuer.displayName ||
-                    notification.issuer.name ||
-                    'issuer'
-                  }
+                  alt={notification.issuer.displayName || notification.issuer.name || 'issuer'}
                 />
               )}
               {!notification.read && (
@@ -90,9 +81,7 @@ export default function Notification({ notification }: Props) {
           <div>
             <div className="text-sm gap-1 flex items-center flex-wrap">
               <span className="font-medium">
-                {notification.issuer?.displayName ||
-                  notification.issuer?.name ||
-                  'کاربر'}
+                {notification.issuer?.displayName || notification.issuer?.name || 'کاربر'}
               </span>
               <span className="text-neutral-500 dark:text-neutral-300 text-[12px] flex items-center gap-1">
                 {icon}
@@ -118,9 +107,7 @@ export default function Notification({ notification }: Props) {
                 />
               )}
               <div className="flex flex-col min-w-0">
-                <span className="text-sm line-clamp-2">
-                  {notification.post.title}
-                </span>
+                <span className="text-sm line-clamp-2">{notification.post.title}</span>
               </div>
             </div>
           </div>
@@ -166,5 +153,5 @@ export default function Notification({ notification }: Props) {
         </Link>
       )} */}
     </div>
-  );
+  )
 }

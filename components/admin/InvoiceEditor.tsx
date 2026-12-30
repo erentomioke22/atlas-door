@@ -10,7 +10,15 @@ import { formatNumber, parseNumber } from './NumberInput'
 import { editorCSS } from './invoice-editor.css'
 import { SignatureBox } from './SignatureBox'
 
-const TYPES = ['sale', 'proforma', 'purchase', 'purchase_return', 'sale_return', 'scrap', 'consignment']
+const TYPES = [
+  'sale',
+  'proforma',
+  'purchase',
+  'purchase_return',
+  'sale_return',
+  'scrap',
+  'consignment',
+]
 const UNITS = ['عدد', 'متر مربع', 'متر طول', 'کیلوگرم', 'دستگاه', 'سرویس']
 const METHODS = [
   ['cash', 'نقدی'],
@@ -21,9 +29,19 @@ const METHODS = [
   ['other', 'سایر'],
 ]
 const TEXT_KEYS = [
-  'customerName', 'companyName', 'customerPhone', 'nationalId', 'economicCode',
-  'postalCode', 'customerAddress', 'notes', 'bankName', 'accountOwner',
-  'cardNumber', 'shebaNumber', 'accountNumber',
+  'customerName',
+  'companyName',
+  'customerPhone',
+  'nationalId',
+  'economicCode',
+  'postalCode',
+  'customerAddress',
+  'notes',
+  'bankName',
+  'accountOwner',
+  'cardNumber',
+  'shebaNumber',
+  'accountNumber',
 ] as const
 
 type Row = Record<string, any> & { key: string }
@@ -33,9 +51,22 @@ const newKey = () => Math.random().toString(36).slice(2)
 // تاریخ امروز به وقت محلی، با همان قالبی که فیلدهای تاریخ ذخیره می‌کنند
 const today = () => `${moment().format('YYYY-MM-DD')}T00:00:00.000Z`
 
-const newItem = (): Row => ({ key: newKey(), description: '', notes: '', quantity: 1, unit: 'عدد', unitPrice: null })
+const newItem = (): Row => ({
+  key: newKey(),
+  description: '',
+  notes: '',
+  quantity: 1,
+  unit: 'عدد',
+  unitPrice: null,
+})
 const newPayment = (): Row => ({
-  key: newKey(), type: 'payment', amount: null, paymentDate: today(), method: 'card_transfer', trackingNumber: '', description: '',
+  key: newKey(),
+  type: 'payment',
+  amount: null,
+  paymentDate: today(),
+  method: 'card_transfer',
+  trackingNumber: '',
+  description: '',
 })
 
 const emptyInvoice = (): Invoice => ({
@@ -46,9 +77,12 @@ const emptyInvoice = (): Invoice => ({
   expiryDate: null,
   items: [newItem()],
   payments: [],
-  discountEnabled: false, discountAmount: 0,
-  taxEnabled: false, taxRate: 0,
-  shippingEnabled: false, shippingAmount: 0,
+  discountEnabled: false,
+  discountAmount: 0,
+  taxEnabled: false,
+  taxRate: 0,
+  shippingEnabled: false,
+  shippingAmount: 0,
   showBankInfo: true,
   showSignatures: true,
   enablePublicLink: true,
@@ -65,20 +99,36 @@ const fromDoc = (doc: any): Invoice => ({
   contract: doc.contract && typeof doc.contract === 'object' ? doc.contract.id : doc.contract,
 })
 
-const idOf = (value: any) => (value && typeof value === 'object' ? value.id : value ?? null)
+const idOf = (value: any) => (value && typeof value === 'object' ? value.id : (value ?? null))
 
 const toBody = (invoice: Invoice) => {
   const body: Record<string, any> = {}
   for (const key of [
-    'type', 'documentStatus', 'date', 'dueDate', 'expiryDate', 'contract',
-    'discountEnabled', 'discountAmount', 'taxEnabled', 'taxRate', 'shippingEnabled', 'shippingAmount',
-    'showBankInfo', 'showSignatures', 'enablePublicLink',
+    'type',
+    'documentStatus',
+    'date',
+    'dueDate',
+    'expiryDate',
+    'contract',
+    'discountEnabled',
+    'discountAmount',
+    'taxEnabled',
+    'taxRate',
+    'shippingEnabled',
+    'shippingAmount',
+    'showBankInfo',
+    'showSignatures',
+    'enablePublicLink',
     ...TEXT_KEYS,
-  ]) body[key] = invoice[key] ?? null
+  ])
+    body[key] = invoice[key] ?? null
 
   body.sellerSignature = idOf(invoice.sellerSignature)
   body.customerSignature = idOf(invoice.customerSignature)
-  body.items = invoice.items.map(({ key, ...item }) => ({ ...item, description: item.description.trim() }))
+  body.items = invoice.items.map(({ key, ...item }) => ({
+    ...item,
+    description: item.description.trim(),
+  }))
   body.payments = invoice.payments.map(({ key, ...payment }) => payment)
   return body
 }
@@ -110,7 +160,10 @@ const totalsOf = (invoice: Invoice) => {
     : 0
   const shipping = invoice.shippingEnabled ? n(invoice.shippingAmount) : 0
   const total = subtotal - discount + tax + shipping
-  const paid = invoice.payments.reduce((s, p) => s + (p.type === 'refund' ? -1 : 1) * n(p.amount), 0)
+  const paid = invoice.payments.reduce(
+    (s, p) => s + (p.type === 'refund' ? -1 : 1) * n(p.amount),
+    0,
+  )
   const remaining = invoice.documentStatus === 'cancelled' ? 0 : Math.max(0, total - paid)
   return { subtotal, discount, tax, total, paid, remaining }
 }
@@ -118,7 +171,11 @@ const totalsOf = (invoice: Invoice) => {
 const money = (value: number) => `${value.toLocaleString('en-US')} ریال`
 
 /* ───── ورودی عدد با جداکننده هزارگان ───── */
-function Amount({ value, onChange, ...props }: {
+export function Amount({
+  value,
+  onChange,
+  ...props
+}: {
   value: number | null
   onChange: (value: number | null) => void
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
@@ -161,7 +218,12 @@ function Amount({ value, onChange, ...props }: {
 }
 
 /* ───── ورودی تاریخ شمسی ───── */
-function JalaliInput({ value, onChange, disabled, label }: {
+export function JalaliInput({
+  value,
+  onChange,
+  disabled,
+  label,
+}: {
   value?: string | null
   onChange: (value: string | null) => void
   disabled?: boolean
@@ -287,12 +349,16 @@ export const InvoiceEditor = () => {
   }, [invoice.items.length])
 
   const change = (patch: Record<string, any> | ((prev: Invoice) => Record<string, any>)) => {
-    setInvoice((prev) => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) }) as Invoice)
+    setInvoice(
+      (prev) => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) }) as Invoice,
+    )
     setDirty(true)
     setMessage('')
   }
   const changeRow = (list: 'items' | 'payments', key: string, patch: object) =>
-    change((prev) => ({ [list]: prev[list].map((row) => (row.key === key ? { ...row, ...patch } : row)) }))
+    change((prev) => ({
+      [list]: prev[list].map((row) => (row.key === key ? { ...row, ...patch } : row)),
+    }))
   const removeRow = (list: 'items' | 'payments', key: string) =>
     change((prev) => ({ [list]: prev[list].filter((row) => row.key !== key) }))
   // جابه‌جایی ردیف
@@ -371,7 +437,8 @@ export const InvoiceEditor = () => {
 
       if (!response.ok) {
         const first = result.errors?.[0]
-        const fields = first?.data?.errors?.map((e: any) => `${e.label || e.path}: ${e.message}`) ?? []
+        const fields =
+          first?.data?.errors?.map((e: any) => `${e.label || e.path}: ${e.message}`) ?? []
         setErrors([first?.message || result.error || 'ذخیره انجام نشد.', ...fields])
         return null
       }
@@ -409,7 +476,8 @@ export const InvoiceEditor = () => {
       const link = document.createElement('a')
       link.href = url
       link.download =
-        response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'invoice.pdf'
+        response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ??
+        'invoice.pdf'
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -421,8 +489,18 @@ export const InvoiceEditor = () => {
     }
   }
 
-  if (loading) return <p style={{ padding: 40 }} dir="rtl">در حال بارگذاری فاکتور…</p>
-  if (loadFailed) return <p style={{ padding: 40 }} dir="rtl">فاکتور بارگذاری نشد. صفحه را دوباره باز کنید.</p>
+  if (loading)
+    return (
+      <p style={{ padding: 40 }} dir="rtl">
+        در حال بارگذاری فاکتور…
+      </p>
+    )
+  if (loadFailed)
+    return (
+      <p style={{ padding: 40 }} dir="rtl">
+        فاکتور بارگذاری نشد. صفحه را دوباره باز کنید.
+      </p>
+    )
 
   const t = totalsOf(invoice)
   const isPurchase = invoice.type === 'purchase' || invoice.type === 'purchase_return'
@@ -442,7 +520,11 @@ export const InvoiceEditor = () => {
   )
   const check = (key: string, label: string) => (
     <label className="ie-check">
-      <input type="checkbox" checked={Boolean(invoice[key])} onChange={(e) => change({ [key]: e.target.checked })} />
+      <input
+        type="checkbox"
+        checked={Boolean(invoice[key])}
+        onChange={(e) => change({ [key]: e.target.checked })}
+      />
       {label}
     </label>
   )
@@ -451,7 +533,12 @@ export const InvoiceEditor = () => {
       {check(flag, label)}
       {invoice[flag] && (
         <span className="ie-inline">
-          <Amount aria-label={label} className="ie-small" value={invoice[field]} onChange={(v) => change({ [field]: v ?? 0 })} />
+          <Amount
+            aria-label={label}
+            className="ie-small"
+            value={invoice[field]}
+            onChange={(v) => change({ [field]: v ?? 0 })}
+          />
           {field === 'taxRate' ? '٪' : 'ریال'}
           {computed !== undefined && <b>{money(computed)}</b>}
         </span>
@@ -475,7 +562,10 @@ export const InvoiceEditor = () => {
         {id && (
           <label>
             وضعیت{' '}
-            <select value={invoice.documentStatus} onChange={(e) => change({ documentStatus: e.target.value })}>
+            <select
+              value={invoice.documentStatus}
+              onChange={(e) => change({ documentStatus: e.target.value })}
+            >
               <option value="issued">صادر شده</option>
               <option value="cancelled">لغو شده</option>
             </select>
@@ -484,10 +574,15 @@ export const InvoiceEditor = () => {
         {contracts.length > 0 && (
           <label>
             قرارداد{' '}
-            <select value={invoice.contract ?? ''} onChange={(e) => change({ contract: e.target.value ? Number(e.target.value) : null })}>
+            <select
+              value={invoice.contract ?? ''}
+              onChange={(e) => change({ contract: e.target.value ? Number(e.target.value) : null })}
+            >
               <option value="">—</option>
               {contracts.map((c) => (
-                <option key={c.id} value={c.id}>{[c.contractNumber || c.id, c.partyName].filter(Boolean).join(' - ')}</option>
+                <option key={c.id} value={c.id}>
+                  {[c.contractNumber || c.id, c.partyName].filter(Boolean).join(' - ')}
+                </option>
               ))}
             </select>
           </label>
@@ -499,7 +594,9 @@ export const InvoiceEditor = () => {
 
       {errors.length > 0 && (
         <ul className="ie-errors" role="alert">
-          {errors.map((e, i) => <li key={i}>{e}</li>)}
+          {errors.map((e, i) => (
+            <li key={i}>{e}</li>
+          ))}
         </ul>
       )}
 
@@ -510,8 +607,17 @@ export const InvoiceEditor = () => {
             <div className="ie-title">
               {rest.length > 0 && <span>{first}</span>}
               <strong>{rest.length ? rest.join(' ') : first}</strong>
-              <select aria-label="نوع سند" value={invoice.type} disabled={Boolean(id)} onChange={(e) => change({ type: e.target.value })}>
-                {TYPES.map((v) => <option key={v} value={v}>{getInvoiceTitle(v)}</option>)}
+              <select
+                aria-label="نوع سند"
+                value={invoice.type}
+                disabled={Boolean(id)}
+                onChange={(e) => change({ type: e.target.value })}
+              >
+                {TYPES.map((v) => (
+                  <option key={v} value={v}>
+                    {getInvoiceTitle(v)}
+                  </option>
+                ))}
               </select>
             </div>
           </header>
@@ -528,11 +634,36 @@ export const InvoiceEditor = () => {
               {text('postalCode', 'کد پستی', true)}
             </div>
             <div className="ie-block ie-meta">
-              <b>فاکتور شماره {number ? Number(number).toLocaleString('fa-IR', { useGrouping: false }) : '—'}</b>
-              <label>تاریخ <JalaliInput label="تاریخ صدور" value={invoice.date} disabled={Boolean(id)} onChange={(v) => change({ date: v })} /></label>
-              <label>سررسید <JalaliInput label="سررسید" value={invoice.dueDate} onChange={(v) => change({ dueDate: v })} /></label>
+              <b>
+                فاکتور شماره{' '}
+                {number ? Number(number).toLocaleString('fa-IR', { useGrouping: false }) : '—'}
+              </b>
+              <label>
+                تاریخ{' '}
+                <JalaliInput
+                  label="تاریخ صدور"
+                  value={invoice.date}
+                  disabled={Boolean(id)}
+                  onChange={(v) => change({ date: v })}
+                />
+              </label>
+              <label>
+                سررسید{' '}
+                <JalaliInput
+                  label="سررسید"
+                  value={invoice.dueDate}
+                  onChange={(v) => change({ dueDate: v })}
+                />
+              </label>
               {invoice.type === 'proforma' && (
-                <label>اعتبار تا <JalaliInput label="تاریخ انقضا" value={invoice.expiryDate} onChange={(v) => change({ expiryDate: v })} /></label>
+                <label>
+                  اعتبار تا{' '}
+                  <JalaliInput
+                    label="تاریخ انقضا"
+                    value={invoice.expiryDate}
+                    onChange={(v) => change({ expiryDate: v })}
+                  />
+                </label>
               )}
             </div>
           </section>
@@ -550,7 +681,11 @@ export const InvoiceEditor = () => {
             </thead>
             <tbody>
               {invoice.items.map((item, index) => (
-                <tr key={item.key} data-key={item.key} className={dragging === item.key ? 'ie-dragging' : ''}>
+                <tr
+                  key={item.key}
+                  data-key={item.key}
+                  className={dragging === item.key ? 'ie-dragging' : ''}
+                >
                   <td className="ie-index">
                     <button
                       type="button"
@@ -568,7 +703,14 @@ export const InvoiceEditor = () => {
                       ⠿
                     </button>
                     {(index + 1).toLocaleString('fa-IR')}
-                    <button type="button" className="ie-remove" aria-label="حذف ردیف" onClick={() => removeRow('items', item.key)}>×</button>
+                    <button
+                      type="button"
+                      className="ie-remove"
+                      aria-label="حذف ردیف"
+                      onClick={() => removeRow('items', item.key)}
+                    >
+                      ×
+                    </button>
                   </td>
                   <td className="ie-desc">
                     <input
@@ -576,7 +718,9 @@ export const InvoiceEditor = () => {
                       aria-label="شرح"
                       placeholder="نام کالا"
                       value={item.description}
-                      onChange={(e) => changeRow('items', item.key, { description: e.target.value })}
+                      onChange={(e) =>
+                        changeRow('items', item.key, { description: e.target.value })
+                      }
                     />
                     <input
                       aria-label="توضیحات کالا"
@@ -586,11 +730,25 @@ export const InvoiceEditor = () => {
                       onChange={(e) => changeRow('items', item.key, { notes: e.target.value })}
                     />
                   </td>
-                  <td data-label="مقدار"><Amount aria-label="مقدار" value={item.quantity} onChange={(v) => changeRow('items', item.key, { quantity: v })} /></td>
+                  <td data-label="مقدار">
+                    <Amount
+                      aria-label="مقدار"
+                      value={item.quantity}
+                      onChange={(v) => changeRow('items', item.key, { quantity: v })}
+                    />
+                  </td>
                   <td data-label="واحد">
-                    <select aria-label="واحد" value={item.unit ?? ''} onChange={(e) => changeRow('items', item.key, { unit: e.target.value || null })}>
+                    <select
+                      aria-label="واحد"
+                      value={item.unit ?? ''}
+                      onChange={(e) =>
+                        changeRow('items', item.key, { unit: e.target.value || null })
+                      }
+                    >
                       <option value="">—</option>
-                      {UNITS.map((u) => <option key={u}>{u}</option>)}
+                      {UNITS.map((u) => (
+                        <option key={u}>{u}</option>
+                      ))}
                     </select>
                   </td>
                   <td data-label="قیمت واحد">
@@ -599,27 +757,47 @@ export const InvoiceEditor = () => {
                       placeholder="0"
                       value={item.unitPrice}
                       onChange={(v) => changeRow('items', item.key, { unitPrice: v })}
-                      onKeyDown={(e) => { if (e.key === 'Enter') addItem() }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') addItem()
+                      }}
                     />
                   </td>
-                  <td data-label="جمع" className="ie-row-total">{Math.round((item.quantity || 0) * (item.unitPrice || 0)).toLocaleString('en-US')}</td>
+                  <td data-label="جمع" className="ie-row-total">
+                    {Math.round((item.quantity || 0) * (item.unitPrice || 0)).toLocaleString(
+                      'en-US',
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <button type="button" className="ie-add" onClick={addItem}>+ افزودن ردیف</button>
+          <button type="button" className="ie-add" onClick={addItem}>
+            + افزودن ردیف
+          </button>
 
           <section className="ie-summary">
             <div className="ie-totals">
-              <div className="ie-line"><b>جمع اقلام</b><span>{money(t.subtotal)}</span></div>
+              <div className="ie-line">
+                <b>جمع اقلام</b>
+                <span>{money(t.subtotal)}</span>
+              </div>
               {optional('discountEnabled', 'discountAmount', 'تخفیف')}
               {optional('taxEnabled', 'taxRate', 'مالیات', t.tax)}
               {optional('shippingEnabled', 'shippingAmount', 'هزینه حمل')}
-              <div className="ie-line ie-grand"><b>مبلغ کل</b><b>{money(t.total)}</b></div>
+              <div className="ie-line ie-grand">
+                <b>مبلغ کل</b>
+                <b>{money(t.total)}</b>
+              </div>
               {invoice.payments.length > 0 && (
                 <>
-                  <div className="ie-line"><b>مجموع پرداختی</b><span>{money(t.paid)}</span></div>
-                  <div className="ie-line"><b>مانده</b><span>{money(t.remaining)}</span></div>
+                  <div className="ie-line">
+                    <b>مجموع پرداختی</b>
+                    <span>{money(t.paid)}</span>
+                  </div>
+                  <div className="ie-line">
+                    <b>مانده</b>
+                    <span>{money(t.remaining)}</span>
+                  </div>
                 </>
               )}
             </div>
@@ -628,22 +806,70 @@ export const InvoiceEditor = () => {
               <h3>تراکنش‌ها</h3>
               {invoice.payments.map((p) => (
                 <div key={p.key} className="ie-payment">
-                  <select aria-label="نوع تراکنش" value={p.type} onChange={(e) => changeRow('payments', p.key, { type: e.target.value })}>
-                    <option value="payment">{isPurchase ? 'پرداخت به فروشنده' : 'دریافت از مشتری'}</option>
+                  <select
+                    aria-label="نوع تراکنش"
+                    value={p.type}
+                    onChange={(e) => changeRow('payments', p.key, { type: e.target.value })}
+                  >
+                    <option value="payment">
+                      {isPurchase ? 'پرداخت به فروشنده' : 'دریافت از مشتری'}
+                    </option>
                     <option value="refund">برگشت وجه</option>
                   </select>
-                  <JalaliInput label="تاریخ تراکنش" value={p.paymentDate} onChange={(v) => changeRow('payments', p.key, { paymentDate: v })} />
-                  <select aria-label="روش پرداخت" value={p.method ?? ''} onChange={(e) => changeRow('payments', p.key, { method: e.target.value || null })}>
+                  <JalaliInput
+                    label="تاریخ تراکنش"
+                    value={p.paymentDate}
+                    onChange={(v) => changeRow('payments', p.key, { paymentDate: v })}
+                  />
+                  <select
+                    aria-label="روش پرداخت"
+                    value={p.method ?? ''}
+                    onChange={(e) =>
+                      changeRow('payments', p.key, { method: e.target.value || null })
+                    }
+                  >
                     <option value="">—</option>
-                    {METHODS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+                    {METHODS.map(([v, label]) => (
+                      <option key={v} value={v}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
-                  <Amount aria-label="مبلغ تراکنش" placeholder="مبلغ (ریال)" value={p.amount} onChange={(v) => changeRow('payments', p.key, { amount: v })} />
-                  <input aria-label="شماره پیگیری" placeholder="شماره پیگیری" value={p.trackingNumber ?? ''} onChange={(e) => changeRow('payments', p.key, { trackingNumber: e.target.value })} />
-                  <input aria-label="توضیح تراکنش" placeholder="توضیح" value={p.description ?? ''} onChange={(e) => changeRow('payments', p.key, { description: e.target.value })} />
-                  <button type="button" className="ie-remove" aria-label="حذف تراکنش" onClick={() => removeRow('payments', p.key)}>×</button>
+                  <Amount
+                    aria-label="مبلغ تراکنش"
+                    placeholder="مبلغ (ریال)"
+                    value={p.amount}
+                    onChange={(v) => changeRow('payments', p.key, { amount: v })}
+                  />
+                  <input
+                    aria-label="شماره پیگیری"
+                    placeholder="شماره پیگیری"
+                    value={p.trackingNumber ?? ''}
+                    onChange={(e) =>
+                      changeRow('payments', p.key, { trackingNumber: e.target.value })
+                    }
+                  />
+                  <input
+                    aria-label="توضیح تراکنش"
+                    placeholder="توضیح"
+                    value={p.description ?? ''}
+                    onChange={(e) => changeRow('payments', p.key, { description: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="ie-remove"
+                    aria-label="حذف تراکنش"
+                    onClick={() => removeRow('payments', p.key)}
+                  >
+                    ×
+                  </button>
                 </div>
               ))}
-              <button type="button" className="ie-add" onClick={() => change((prev) => ({ payments: [...prev.payments, newPayment()] }))}>
+              <button
+                type="button"
+                className="ie-add"
+                onClick={() => change((prev) => ({ payments: [...prev.payments, newPayment()] }))}
+              >
                 + افزودن تراکنش
               </button>
             </div>
@@ -664,14 +890,29 @@ export const InvoiceEditor = () => {
             </div>
             <div className="ie-block">
               <h3>شرایط و توضیحات</h3>
-              <textarea aria-label="شرایط و توضیحات" rows={5} value={invoice.notes ?? ''} onChange={(e) => change({ notes: e.target.value })} />
+              <textarea
+                aria-label="شرایط و توضیحات"
+                rows={5}
+                value={invoice.notes ?? ''}
+                onChange={(e) => change({ notes: e.target.value })}
+              />
             </div>
           </section>
 
           {invoice.showSignatures && (
             <section className="ie-between">
-              <SignatureBox label="امضا یا مهر فروشنده" api={api} value={invoice.sellerSignature} onChange={(v) => change({ sellerSignature: v })} />
-              <SignatureBox label="امضا یا مهر خریدار" api={api} value={invoice.customerSignature} onChange={(v) => change({ customerSignature: v })} />
+              <SignatureBox
+                label="امضا یا مهر فروشنده"
+                api={api}
+                value={invoice.sellerSignature}
+                onChange={(v) => change({ sellerSignature: v })}
+              />
+              <SignatureBox
+                label="امضا یا مهر خریدار"
+                api={api}
+                value={invoice.customerSignature}
+                onChange={(v) => change({ customerSignature: v })}
+              />
             </section>
           )}
 

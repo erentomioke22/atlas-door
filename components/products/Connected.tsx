@@ -1,13 +1,13 @@
 // components/products/Connected.tsx
-'use client';
+'use client'
 
-import React from 'react';
-import ProductCard from '@/components/products/productCard';
-import EmblaCarousel from '@/components/ui/carousel/carousel';
-import { ProductLite } from '@/lib/types';
+import React from 'react'
+import ProductCard from '@/components/products/productCard'
+import EmblaCarousel from '@/components/ui/carousel/carousel'
+import { ProductLite } from '@/lib/types'
 
 interface RelatedProductsProps {
-  relatedProducts: ProductLite[];
+  relatedProducts: ProductLite[]
 }
 
 export default function Connected({ relatedProducts }: RelatedProductsProps) {
@@ -16,7 +16,7 @@ export default function Connected({ relatedProducts }: RelatedProductsProps) {
       <p className="text-center text-neutral-500 dark:text-neutral-400 h-52 flex flex-col justify-center items-center">
         هیچ محصول مرتبطی یافت نشد
       </p>
-    );
+    )
   }
 
   return (
@@ -34,5 +34,5 @@ export default function Connected({ relatedProducts }: RelatedProductsProps) {
         </div>
       ))}
     </EmblaCarousel>
-  );
+  )
 }

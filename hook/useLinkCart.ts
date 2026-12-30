@@ -1,10 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  useCart,
-  useEcommerce,
-} from '@payloadcms/plugin-ecommerce/client/react'
+import { useCart, useEcommerce } from '@payloadcms/plugin-ecommerce/client/react'
 
 import { verifyCartOwnership } from '@/actions/sync-cart-inventory'
 
@@ -64,9 +61,7 @@ export function useLinkCart(userId?: string | null) {
         const isOwner = await verifyCartOwnership(cartID)
 
         if (!isOwner) {
-          throw new Error(
-            'سبد خرید پس از ورود به حساب کاربری متصل نشده است.',
-          )
+          throw new Error('سبد خرید پس از ورود به حساب کاربری متصل نشده است.')
         }
 
         // دریافت مجدد اطلاعات سبد
@@ -85,15 +80,7 @@ export function useLinkCart(userId?: string | null) {
         setIsLinking(false)
       }
     })()
-
-  }, [
-    currentUserID,
-    cartID,
-    isLoading,
-    onLogin,
-    refreshCart,
-    retryCount,
-  ])
+  }, [currentUserID, cartID, isLoading, onLogin, refreshCart, retryCount])
 
   return {
     cart,

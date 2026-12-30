@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useRef, useState } from 'react'
@@ -23,12 +22,7 @@ export default function CartQuantityControls({
   className = '',
   onRequestRemove,
 }: Props) {
-  const {
-    incrementItem,
-    decrementItem,
-    removeItem,
-    isLoading,
-  } = useCart()
+  const { incrementItem, decrementItem, removeItem, isLoading } = useCart()
 
   const [processing, setProcessing] = useState(false)
   const processingRef = useRef(false)
@@ -37,10 +31,10 @@ export default function CartQuantityControls({
 
   const execute = async (action: () => Promise<unknown>) => {
     if (processingRef.current || isLoading) return
-  
+
     processingRef.current = true
     setProcessing(true)
-  
+
     try {
       await action()
     } catch (error) {
@@ -86,9 +80,7 @@ export default function CartQuantityControls({
           <FaPlus className="text-xs" />
         </button>
 
-        <span className="min-w-5 text-center font-bold">
-          {quantity.toLocaleString('fa-IR')}
-        </span>
+        <span className="min-w-5 text-center font-bold">{quantity.toLocaleString('fa-IR')}</span>
 
         <button
           type="button"
@@ -103,20 +95,20 @@ export default function CartQuantityControls({
 
       {showRemove && (
         <button
-  type="button"
-  onClick={() => {
-    if (onRequestRemove) {
-      onRequestRemove()
-    } else {
-      handleRemove()
-    }
-  }}
-  disabled={busy}
-  className="text-red-500 text-xs flex items-center gap-1 disabled:opacity-40"
->
-  <FaTrash />
-  حذف
-</button>
+          type="button"
+          onClick={() => {
+            if (onRequestRemove) {
+              onRequestRemove()
+            } else {
+              handleRemove()
+            }
+          }}
+          disabled={busy}
+          className="text-red-500 text-xs flex items-center gap-1 disabled:opacity-40"
+        >
+          <FaTrash />
+          حذف
+        </button>
       )}
     </div>
   )

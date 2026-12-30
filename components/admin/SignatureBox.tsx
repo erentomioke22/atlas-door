@@ -34,7 +34,11 @@ export function SignatureBox({ label, api, value, onChange }: Props) {
       const form = new FormData()
       form.append('file', file, name)
       form.append('_payload', JSON.stringify({ alt: label, caption: label }))
-      const response = await fetch(`${api}/media`, { method: 'POST', credentials: 'same-origin', body: form })
+      const response = await fetch(`${api}/media`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: form,
+      })
       const result = await response.json()
       if (!response.ok) throw new Error(result?.errors?.[0]?.message)
       onChange(result.doc ?? result)
@@ -89,10 +93,21 @@ export function SignatureBox({ label, api, value, onChange }: Props) {
       <div className="ie-sign-actions">
         {drawing ? (
           <>
-            <button type="button" disabled={busy} onClick={() => canvas.current?.toBlob((b) => b && upload(b, `signature-${Date.now()}.png`), 'image/png')}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                canvas.current?.toBlob(
+                  (b) => b && upload(b, `signature-${Date.now()}.png`),
+                  'image/png',
+                )
+              }
+            >
               ثبت امضا
             </button>
-            <button type="button" onClick={() => setDrawing(false)}>انصراف</button>
+            <button type="button" onClick={() => setDrawing(false)}>
+              انصراف
+            </button>
           </>
         ) : (
           <>
@@ -109,8 +124,14 @@ export function SignatureBox({ label, api, value, onChange }: Props) {
                 }}
               />
             </label>
-            <button type="button" onClick={() => setDrawing(true)}>رسم</button>
-            {value && <button type="button" onClick={() => onChange(null)}>حذف</button>}
+            <button type="button" onClick={() => setDrawing(true)}>
+              رسم
+            </button>
+            {value && (
+              <button type="button" onClick={() => onChange(null)}>
+                حذف
+              </button>
+            )}
           </>
         )}
       </div>

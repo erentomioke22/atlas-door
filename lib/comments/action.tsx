@@ -49,14 +49,15 @@ function mapComment(doc: any): PopulatedComment {
         ? {
             id: String(doc.parent.id),
             content: doc.parent.content,
-            user: doc.parent.user && typeof doc.parent.user === 'object'
-              ? {
-                  id: String(doc.parent.user.id),
-                  name: doc.parent.user.name ?? null,
-                  displayName: doc.parent.user.displayName ?? null,
-                  image: doc.parent.user.image ?? null,
-                }
-              : null,
+            user:
+              doc.parent.user && typeof doc.parent.user === 'object'
+                ? {
+                    id: String(doc.parent.user.id),
+                    name: doc.parent.user.name ?? null,
+                    displayName: doc.parent.user.displayName ?? null,
+                    image: doc.parent.user.image ?? null,
+                  }
+                : null,
           }
         : null,
     user:
@@ -68,9 +69,7 @@ function mapComment(doc: any): PopulatedComment {
             image: doc.user.image ?? null,
           }
         : null,
-    userId: String(
-      typeof doc.user === 'object' ? doc.user?.id : doc.user
-    ),
+    userId: String(typeof doc.user === 'object' ? doc.user?.id : doc.user),
     targetType: doc.targetType,
     targetId: doc.targetId,
   }
@@ -89,22 +88,22 @@ export async function getComments({
   cursor?: string | null
   limit?: number
 }) {
-  try{
+  try {
     const payload = await getPayloadClient()
     const sort = category === 'latest' ? '-createdAt' : 'createdAt'
-  
+
     const where: any = {
       targetType: { equals: targetType },
       targetId: { equals: targetId },
     }
-  
+
     // cursor = createdAt کامنت آخر
     if (cursor) {
       where.createdAt = {
         [category === 'latest' ? 'less_than' : 'greater_than']: cursor,
       }
     }
-  
+
     const result = await payload.find({
       collection: 'comments',
       where,
@@ -112,23 +111,20 @@ export async function getComments({
       limit: limit + 1,
       depth: 2, // populate user + parent.user
     })
-  
+
     const hasMore = result.docs.length > limit
     const docs = hasMore ? result.docs.slice(0, limit) : result.docs
-    const nextCursor = hasMore
-      ? (docs[docs.length - 1] as any).createdAt
-      : null
-  
+    const nextCursor = hasMore ? (docs[docs.length - 1] as any).createdAt : null
+
     return {
       comments: docs.map(mapComment),
       nextCursor,
     }
-  }catch (error: any) {
+  } catch (error: any) {
     console.log(error)
     throw new Error(error.message || 'خطا در ویرایش بازخورد')
   }
 }
-
 
 export async function submitComment({
   targetType,
@@ -181,14 +177,11 @@ export async function submitComment({
         depth: 0,
       })
 
-      if (
-        parent.targetType !== targetType ||
-        String(parent.targetId) !== String(targetId)
-      ) {
+      if (parent.targetType !== targetType || String(parent.targetId) !== String(targetId)) {
         throw new Error('کامنت والد متعلق به این صفحه نیست.')
       }
 
-      parentRef = parent.id   // ← کلید حل مشکل
+      parentRef = parent.id // ← کلید حل مشکل
     }
 
     // ✅ فقط وقتی parentRef داریم، parent را ست کن
@@ -217,15 +210,7 @@ export async function submitComment({
   }
 }
 
-
-
-export async function editComment({
-  commentId,
-  content,
-}: {
-  commentId: string
-  content: string
-}) {
+export async function editComment({ commentId, content }: { commentId: string; content: string }) {
   try {
     const payload = await getPayloadClient()
     const session = await getServerSession()
@@ -246,10 +231,7 @@ export async function editComment({
       depth: 0,
     })
 
-    const ownerId =
-      typeof comment.user === 'object'
-        ? comment.user?.id
-        : comment.user
+    const ownerId = typeof comment.user === 'object' ? comment.user?.id : comment.user
 
     const isOwner = String(ownerId) === String(session.user.id)
     const isAdmin = session.user.role === 'admin'
@@ -269,23 +251,18 @@ export async function editComment({
     })
 
     return mapComment(edited)
-
   } catch (error: any) {
     console.error('editComment error:', error)
     throw new Error(error.message || 'خطا در ویرایش کامنت')
   }
 }
 
-
-
-
-
-
 async function deleteCommentTree(
   payload: Awaited<ReturnType<typeof getPayloadClient>>,
   id: string,
 ): Promise<void> {
-  const children = await payload.find({ collection: 'comments',
+  const children = await payload.find({
+    collection: 'comments',
     overrideAccess: true,
     depth: 0,
     limit: 1000,
@@ -294,13 +271,12 @@ async function deleteCommentTree(
       parent: {
         equals: id,
       },
-    } })
+    },
+  })
   for (const child of children.docs) {
     await deleteCommentTree(payload, String(child.id))
   }
-  await payload.delete({     collection: 'comments',
-    id,
-    overrideAccess: true, })
+  await payload.delete({ collection: 'comments', id, overrideAccess: true })
 }
 
 export async function deleteComment(id: string) {
@@ -318,10 +294,7 @@ export async function deleteComment(id: string) {
       depth: 0,
     })
 
-    const ownerId =
-      typeof comment.user === 'object'
-        ? comment.user?.id
-        : comment.user
+    const ownerId = typeof comment.user === 'object' ? comment.user?.id : comment.user
 
     const isOwner = String(ownerId) === String(session.user.id)
     const isAdmin = session.user.role === 'admin'
@@ -330,14 +303,11 @@ export async function deleteComment(id: string) {
       throw new Error('شما اجازه حذف این کامنت را ندارید.')
     }
 
-    await deleteCommentTree(payload , id)
+    await deleteCommentTree(payload, id)
 
     return { id }
-
   } catch (error: any) {
     console.error('deleteComment error:', error)
     throw new Error(error.message || 'خطا در حذف کامنت')
   }
 }
-
-

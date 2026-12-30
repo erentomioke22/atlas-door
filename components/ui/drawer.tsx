@@ -1,4 +1,4 @@
-'use client';
+'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
 import { IoClose } from 'react-icons/io5'
@@ -77,7 +77,13 @@ const Drawer: React.FC<DrawerProps> = ({
   return (
     <div>
       <div className="w-full">
-        <button type="button" className={btnStyle} onClick={() => setIsOpen(!isOpen)} disabled={disabled} title='drawer button'>
+        <button
+          type="button"
+          className={btnStyle}
+          onClick={() => setIsOpen(!isOpen)}
+          disabled={disabled}
+          title="drawer button"
+        >
           {title}
         </button>
       </div>
@@ -102,7 +108,7 @@ const Drawer: React.FC<DrawerProps> = ({
         {header && (
           <div className={`flex justify-between items-center px-4 ${headerStyle}`}>
             {header}
-            <button onClick={() => setIsOpen(false)} className="p-2" aria-label='close button'>
+            <button onClick={() => setIsOpen(false)} className="p-2" aria-label="close button">
               <IoClose className="text-2xl" />
             </button>
           </div>
@@ -113,7 +119,9 @@ const Drawer: React.FC<DrawerProps> = ({
 
       <div
         className={`fixed inset-0  transition-opcaity duration-500 ease-in-out  z-60   ${
-          isOpen ? 'opacity-100 backdrop-blur-sm overflow-hidden overscroll-none' : 'opacity-0 invisible backdrop-blur-0 pointer-events-none'
+          isOpen
+            ? 'opacity-100 backdrop-blur-sm overflow-hidden overscroll-none'
+            : 'opacity-0 invisible backdrop-blur-0 pointer-events-none'
         } `}
         onClick={() => setIsOpen(false)}
       />

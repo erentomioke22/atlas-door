@@ -1,35 +1,35 @@
 // components/comments/comments.tsx
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import axios from 'axios';
-import LoadingComment from '@/components/ui/loading/loadingComment';
-import InfiniteScrollContainer from '@/components/InfiniteScrollContainer';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import CommentInput from './commentInput';
-import Offcanvas from '@/components/ui/offcanvas';
-import { IoClose } from 'react-icons/io5';
-import { TbMessageCircleFilled } from 'react-icons/tb';
-import Comment from './comment';
-import ImageCom from '@/components/ui/Image';
-import type { CommentTarget, SortCategory, CommentUser } from '@/lib/types';
-import type { ServerSession } from '@/lib/get-session';
-import { Button } from '../ui/button';
+import React, { useState } from 'react'
+import axios from 'axios'
+import LoadingComment from '@/components/ui/loading/loadingComment'
+import InfiniteScrollContainer from '@/components/InfiniteScrollContainer'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import CommentInput from './commentInput'
+import Offcanvas from '@/components/ui/offcanvas'
+import { IoClose } from 'react-icons/io5'
+import { TbMessageCircleFilled } from 'react-icons/tb'
+import Comment from './comment'
+import ImageCom from '@/components/ui/Image'
+import type { CommentTarget, SortCategory, CommentUser } from '@/lib/types'
+import type { ServerSession } from '@/lib/get-session'
+import { Button } from '../ui/button'
 
 interface CommentsProps {
-  target: CommentTarget;
-  session: ServerSession;
+  target: CommentTarget
+  session: ServerSession
 }
 
 const Comments: React.FC<CommentsProps> = ({ target, session }) => {
-  const [close, setClose] = useState(false);
-  const [item, setItem] = useState<SortCategory>('latest');
-  const [commentId, setCommentId] = useState<string | null>(null);
+  const [close, setClose] = useState(false)
+  const [item, setItem] = useState<SortCategory>('latest')
+  const [commentId, setCommentId] = useState<string | null>(null)
   const [replyInfo, setReplyInfo] = useState<{
-    user: CommentUser;
-    content: string;
-  } | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+    user: CommentUser
+    content: string
+  } | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
 
   const { data, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, status } =
     useInfiniteQuery({
@@ -37,32 +37,30 @@ const Comments: React.FC<CommentsProps> = ({ target, session }) => {
       queryFn: async ({ pageParam = null }) => {
         const res = await axios.get(
           `/api/comments/${target.targetType}/${target.targetId}?category=${item}`,
-          { params: pageParam ? { cursor: pageParam } : {} }
-        );
-        return res.data;
+          { params: pageParam ? { cursor: pageParam } : {} },
+        )
+        return res.data
       },
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage: any) => lastPage.nextCursor ?? null,
       refetchOnWindowFocus: false,
       staleTime: 60 * 1000,
-    });
+    })
 
-    
-  const comments =
-    data?.pages.flatMap((page: any) => page.comments) || [];
+  const comments = data?.pages.flatMap((page: any) => page.comments) || []
 
   const scrollToComment = (id: string) => {
-    const el = document.getElementById(id);
+    const el = document.getElementById(id)
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const classes = 'bg-lcard dark:bg-dcard px-2 animate-pulse rounded-xl my-2';
-      el.classList.add(...classes.split(' '));
-      setTimeout(() => el.classList.remove(...classes.split(' ')), 3000);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const classes = 'bg-lcard dark:bg-dcard px-2 animate-pulse rounded-xl my-2'
+      el.classList.add(...classes.split(' '))
+      setTimeout(() => el.classList.remove(...classes.split(' ')), 3000)
     }
-  };
+  }
 
   if (target.discussions === false) {
-    return null;
+    return null
   }
 
   return (
@@ -78,12 +76,7 @@ const Comments: React.FC<CommentsProps> = ({ target, session }) => {
       {/* ====== هدر ====== */}
       <div className="flex justify-between">
         <h1 className="text-xl">بازخوردها</h1>
-        <Button
-          aria-label="close"
-          onClick={() => setClose(!close)}
-          type="button"
-          variant="close"
-        >
+        <Button aria-label="close" onClick={() => setClose(!close)} type="button" variant="close">
           <IoClose />
         </Button>
       </div>
@@ -95,14 +88,10 @@ const Comments: React.FC<CommentsProps> = ({ target, session }) => {
             .fill({})
             .map((_, i) => <LoadingComment key={i} />)
         ) : status === 'error' ? (
-          <p className="text-center text-sm text-neutral-500">
-            مشکلی در برقراری ارتباط وجود دارد
-          </p>
+          <p className="text-center text-sm text-neutral-500">مشکلی در برقراری ارتباط وجود دارد</p>
         ) : (
           <InfiniteScrollContainer
-            onBottomReached={() =>
-              hasNextPage && !isFetching && fetchNextPage()
-            }
+            onBottomReached={() => hasNextPage && !isFetching && fetchNextPage()}
           >
             {comments.length === 0 && !hasNextPage && (
               <p className="text-center text-sm text-neutral-500">
@@ -183,9 +172,9 @@ const Comments: React.FC<CommentsProps> = ({ target, session }) => {
               <button
                 aria-label="close"
                 onClick={() => {
-                  setCommentId(null);
-                  setMessage(null);
-                  setReplyInfo(null);
+                  setCommentId(null)
+                  setMessage(null)
+                  setReplyInfo(null)
                 }}
                 className="bg-lcard dark:bg-dcard px-2 py-1 rounded-full border-2"
               >
@@ -230,7 +219,7 @@ const Comments: React.FC<CommentsProps> = ({ target, session }) => {
         </button>
       )}
     </Offcanvas>
-  );
-};
+  )
+}
 
-export default Comments;
+export default Comments

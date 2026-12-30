@@ -1,33 +1,29 @@
 // components/comments/comment.tsx
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import moment from 'moment';
-import Dropdown from '@/components/ui/Dropdown';
-import { BsThreeDots } from 'react-icons/bs';
-import { useDeleteCommentMutation } from '@/lib/comments/hook/mutations';
-import { LuReply } from 'react-icons/lu';
-import ImageCom from '@/components/ui/Image';
-import { FaArrowLeftLong } from 'react-icons/fa6';
-import type { ServerSession } from '@/lib/get-session';
+import React, { useState } from 'react'
+import moment from 'moment'
+import Dropdown from '@/components/ui/Dropdown'
+import { BsThreeDots } from 'react-icons/bs'
+import { useDeleteCommentMutation } from '@/lib/comments/hook/mutations'
+import { LuReply } from 'react-icons/lu'
+import ImageCom from '@/components/ui/Image'
+import { FaArrowLeftLong } from 'react-icons/fa6'
+import type { ServerSession } from '@/lib/get-session'
 
-import type {
-  CommentTarget,
-  SortCategory,
-  CommentUser,
-} from '@/lib/types';
+import type { CommentTarget, SortCategory, CommentUser } from '@/lib/types'
 // import Report from '@/components/report';
 
 interface CommentProps {
-  comment: any;
-  target: CommentTarget;
-  category: SortCategory;
-  session: ServerSession;
-  currentCommentId: string | null;
-  setCurrentCommentId: (id: string | null) => void;
-  setMessage: (v: string | null) => void;
-  setReplyInfo: (info: { user: CommentUser; content: string } | null) => void;
-  scrollToComment: (id: string) => void;
+  comment: any
+  target: CommentTarget
+  category: SortCategory
+  session: ServerSession
+  currentCommentId: string | null
+  setCurrentCommentId: (id: string | null) => void
+  setMessage: (v: string | null) => void
+  setReplyInfo: (info: { user: CommentUser; content: string } | null) => void
+  scrollToComment: (id: string) => void
 }
 
 const Comment: React.FC<CommentProps> = ({
@@ -40,21 +36,14 @@ const Comment: React.FC<CommentProps> = ({
   setReplyInfo,
   scrollToComment,
 }) => {
-  const [showAll, setShowAll] = useState<string | null>(null);
-  const [showReport, setShowReport] = useState(false);
-  const deleteMutation = useDeleteCommentMutation(target, category);
+  const [showAll, setShowAll] = useState<string | null>(null)
+  const [showReport, setShowReport] = useState(false)
+  const deleteMutation = useDeleteCommentMutation(target, category)
 
-  const {
-    content,
-    user,
-    createdAt,
-    userId,
-    id,
-    parent,
-  } = comment;
+  const { content, user, createdAt, userId, id, parent } = comment
 
   const DEFAULT_AVATAR =
-    'https://static.vecteezy.com/system/resources/previews/006/801/624/non_2x/user-avatar-people-icon-solid-style-icon-design-element-icon-template-background-free-vector.jpg';
+    'https://static.vecteezy.com/system/resources/previews/006/801/624/non_2x/user-avatar-people-icon-solid-style-icon-design-element-icon-template-background-free-vector.jpg'
 
   return (
     <div className="comment w-full space-y-3 py-5" id={id}>
@@ -70,9 +59,7 @@ const Comment: React.FC<CommentProps> = ({
             alt={parent.user?.displayName || parent.user?.name || ''}
           />
           <div>
-            <p className="text-xs capitalize">
-              {parent.user?.displayName || parent.user?.name}
-            </p>
+            <p className="text-xs capitalize">{parent.user?.displayName || parent.user?.name}</p>
             <div
               className="text-xs text-neutral-500 line-clamp-1"
               dangerouslySetInnerHTML={{ __html: parent.content }}
@@ -94,12 +81,9 @@ const Comment: React.FC<CommentProps> = ({
               {user?.displayName || user?.name}
             </p>
             <p className="text-[8px] md:text-[10px]">
-              <span className="text-neutral-500">
-                {moment(new Date(createdAt)).fromNow()}
-              </span>
+              <span className="text-neutral-500">{moment(new Date(createdAt)).fromNow()}</span>
               {(userId === target.targetOwnerId ||
-                (userId === session?.user?.id &&
-                  session?.user?.role === 'admin')) && (
+                (userId === session?.user?.id && session?.user?.role === 'admin')) && (
                 <span className="text-purple mx-1">ادمین</span>
               )}
             </p>
@@ -119,15 +103,14 @@ const Comment: React.FC<CommentProps> = ({
                   <button
                     className="hover:bg-lcard p-2 rounded-lg w-full text-start"
                     onClick={() => {
-                      setMessage(content);
-                      setCurrentCommentId(id);
+                      setMessage(content)
+                      setCurrentCommentId(id)
                     }}
                   >
                     ویرایش
                   </button>
                 )}
-                {(session?.user?.id === userId ||
-                  session?.user?.role === 'admin') && (
+                {(session?.user?.id === userId || session?.user?.role === 'admin') && (
                   <button
                     onClick={() => deleteMutation.mutate(id)}
                     disabled={deleteMutation.isPending}
@@ -145,11 +128,7 @@ const Comment: React.FC<CommentProps> = ({
               </>
             ) : (
               <div className="space-y-3">
-                <button
-                  onClick={() => setShowReport(false)}
-                  className="flex"
-                  type="button"
-                >
+                <button onClick={() => setShowReport(false)} className="flex" type="button">
                   بازگشت
                   <FaArrowLeftLong className="my-auto text-sm" />
                 </button>
@@ -191,11 +170,7 @@ const Comment: React.FC<CommentProps> = ({
             </>
           )
         ) : (
-          <p
-            className="text-sm leading-loose"
-          >
-            {content}
-          </p>
+          <p className="text-sm leading-loose">{content}</p>
         )}
       </div>
 
@@ -203,15 +178,15 @@ const Comment: React.FC<CommentProps> = ({
       <button
         aria-label="reply"
         onClick={() => {
-          setCurrentCommentId(id);
-          setMessage(null);
-          setReplyInfo({ user: user as any, content });
+          setCurrentCommentId(id)
+          setMessage(null)
+          setReplyInfo({ user: user as any, content })
         }}
       >
         <LuReply />
       </button>
     </div>
-  );
-};
+  )
+}
 
-export default Comment;
+export default Comment

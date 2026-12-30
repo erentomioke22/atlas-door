@@ -7,9 +7,7 @@ import PostsListClient from '@/components/pages/postListPage'
 
 import PostsSkeleton from '@/components/ui/loading/postsSkeleton'
 
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_BASE_URL || "https://www.atlasdoor.ir"
-).replace(/\/$/, '')
+const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.atlasdoor.ir').replace(/\/$/, '')
 
 // تعداد مقالات در هر صفحه
 const INITIAL_POSTS_LIMIT = 9
@@ -25,8 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
   title: {
-    absolute:
-      'مقالات تخصصی شیشه سکوریت، درب اتوماتیک و کرکره برقی | اطلس در',
+    absolute: 'مقالات تخصصی شیشه سکوریت، درب اتوماتیک و کرکره برقی | اطلس در',
   },
 
   description:
@@ -52,8 +49,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title:
-      'مقالات تخصصی شیشه سکوریت، درب اتوماتیک و کرکره برقی | اطلس در',
+    title: 'مقالات تخصصی شیشه سکوریت، درب اتوماتیک و کرکره برقی | اطلس در',
 
     description:
       'آموزش تخصصی نصب و نگهداری شیشه سکوریت، درب‌های اتوماتیک، کرکره‌های برقی، جام بالکن و پارتیشن شیشه‌ای',
@@ -76,11 +72,9 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
 
-    title:
-      'مقالات تخصصی شیشه سکوریت و درب‌های اتوماتیک | اطلس در',
+    title: 'مقالات تخصصی شیشه سکوریت و درب‌های اتوماتیک | اطلس در',
 
-    description:
-      'آموزش تخصصی نصب و نگهداری شیشه سکوریت، درب‌های اتوماتیک و کرکره‌های برقی',
+    description: 'آموزش تخصصی نصب و نگهداری شیشه سکوریت، درب‌های اتوماتیک و کرکره‌های برقی',
 
     images: [`${BASE_URL}/images/og-posts.jpg`],
   },
@@ -101,14 +95,12 @@ export const metadata: Metadata = {
   },
 }
 
-
 function PostsJsonLd() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
 
-    name:
-      'مقالات تخصصی شیشه سکوریت، درب اتوماتیک و کرکره برقی | اطلس در',
+    name: 'مقالات تخصصی شیشه سکوریت، درب اتوماتیک و کرکره برقی | اطلس در',
 
     description:
       'آموزش تخصصی نصب و نگهداری شیشه سکوریت، درب‌های اتوماتیک، کرکره‌های برقی، جام بالکن و پارتیشن شیشه‌ای',
@@ -131,45 +123,30 @@ function PostsJsonLd() {
   )
 }
 
-
-
-export default async function PostsPage({
-  searchParams,
-}: PageProps) {
+export default async function PostsPage({ searchParams }: PageProps) {
   const params = await searchParams
 
   const selectedTag = params.tag || ''
 
-  const {
-    posts: initialPosts,
-    totalCount,
-    tags: allTags,
-  } = await getPostsListData(selectedTag)
+  const { posts: initialPosts, totalCount, tags: allTags } = await getPostsListData(selectedTag)
 
   return (
     <>
       <PostsJsonLd />
 
       <main className="container max-w-7xl px-5 py-20 mx-auto space-y-10">
-
         {/* عنوان صفحه */}
 
         <div className=" space-y-4">
-
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight">
-
             {selectedTag ? (
               <>
                 مقالات{' '}
-
-                <span className="text-neutral-500 dark:text-neutral-400">
-                  #{selectedTag}
-                </span>
+                <span className="text-neutral-500 dark:text-neutral-400">#{selectedTag}</span>
               </>
             ) : (
               'همه مقالات'
             )}
-
           </h1>
 
           {selectedTag && (
@@ -177,15 +154,11 @@ export default async function PostsPage({
               {totalCount} مقاله با برچسب #{selectedTag}
             </p>
           )}
-
         </div>
 
         {/* لیست مقالات */}
 
-        <Suspense
-key={selectedTag} fallback={<PostsSkeleton count={INITIAL_POSTS_LIMIT} />}
-        >
-
+        <Suspense key={selectedTag} fallback={<PostsSkeleton count={INITIAL_POSTS_LIMIT} />}>
           <PostsListClient
             initialPosts={initialPosts}
             initialTags={allTags}
@@ -194,9 +167,7 @@ key={selectedTag} fallback={<PostsSkeleton count={INITIAL_POSTS_LIMIT} />}
             initialLimit={INITIAL_POSTS_LIMIT}
             loadMoreLimit={LOAD_MORE_LIMIT}
           />
-
         </Suspense>
-
       </main>
     </>
   )

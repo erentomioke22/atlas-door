@@ -19,15 +19,9 @@ export const validateCheckoutProduct: ProductsValidation = ({
   const selectedItem = variant ?? product
   const priceField = `priceIn${currency.toUpperCase()}`
 
-  const price = (
-    selectedItem as unknown as Record<string, unknown>
-  )[priceField]
+  const price = (selectedItem as unknown as Record<string, unknown>)[priceField]
 
-  if (
-    typeof price !== 'number' ||
-    !Number.isFinite(price) ||
-    price <= 0
-  ) {
+  if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
     throw new Error('قیمت محصول معتبر نیست.')
   }
 
@@ -35,8 +29,7 @@ export const validateCheckoutProduct: ProductsValidation = ({
 
   if (
     inventory === 0 ||
-    (typeof inventory === 'number' &&
-      (!Number.isFinite(inventory) || inventory < quantity))
+    (typeof inventory === 'number' && (!Number.isFinite(inventory) || inventory < quantity))
   ) {
     throw new Error('موجودی محصول کافی نیست.')
   }
@@ -54,10 +47,7 @@ export const validateCheckoutProduct: ProductsValidation = ({
         : {},
     )
 
-    if (
-      !Number.isFinite(discount.finalPrice) ||
-      discount.finalPrice < 0
-    ) {
+    if (!Number.isFinite(discount.finalPrice) || discount.finalPrice < 0) {
       throw new Error('قیمت نهایی محصول معتبر نیست.')
     }
   }

@@ -1,10 +1,7 @@
 import type { User } from '@/payload-types'
 import type { Access, FieldAccess } from 'payload'
 
-export function hasRole(
-  user: User | null | undefined,
-  role: string,
-): boolean {
+export function hasRole(user: User | null | undefined, role: string): boolean {
   if (!user) return false
 
   const currentUser = user as any
@@ -19,9 +16,7 @@ export function hasRole(
   return roles === role
 }
 
-export function isAdminUser(
-  user: User | null | undefined,
-): boolean {
+export function isAdminUser(user: User | null | undefined): boolean {
   return hasRole(user, 'admin')
 }
 
@@ -30,11 +25,9 @@ export const isAdmin: Access = ({ req }) => {
   return isAdminUser(req.user as User | null)
 }
 
-export const isAuthenticated: Access = ({ req: { user } }) =>
-  !!user
+export const isAuthenticated: Access = ({ req: { user } }) => !!user
 
-export const isCustomer: FieldAccess = ({ req: { user } }) =>
-  !!user
+export const isCustomer: FieldAccess = ({ req: { user } }) => !!user
 
 export const isDocumentOwner: Access = ({ req: { user } }) => {
   if (!user) return false

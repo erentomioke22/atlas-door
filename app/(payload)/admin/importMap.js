@@ -45,6 +45,7 @@ import { NumberCell as NumberCell_8b341a908e7698342f5374b07f765a88 } from '../..
 import { NumberInput as NumberInput_fd483a97c4234ab5e792bc3d7a8d2e53 } from '../../../components/admin/NumberInput'
 import { SignatureField as SignatureField_9be7d886d0365c4d35e6a10e4c0080f3 } from '../../../components/admin/SignatureField'
 import { InvoiceEditor as InvoiceEditor_5c5bfeb5822521af42da152bf648dd54 } from '../../../components/admin/InvoiceEditor'
+import { ContractEditor as ContractEditor_aa63f6184faf6384940bf527b9061765 } from '../../../components/admin/ContractEditor'
 import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
@@ -127,6 +128,7 @@ export const importMap = {
   "/components/admin/NumberInput#NumberInput": NumberInput_fd483a97c4234ab5e792bc3d7a8d2e53,
   "/components/admin/SignatureField#SignatureField": SignatureField_9be7d886d0365c4d35e6a10e4c0080f3,
   "/components/admin/InvoiceEditor#InvoiceEditor": InvoiceEditor_5c5bfeb5822521af42da152bf648dd54,
+  "/components/admin/ContractEditor#ContractEditor": ContractEditor_aa63f6184faf6384940bf527b9061765,
   "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,

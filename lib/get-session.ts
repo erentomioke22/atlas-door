@@ -12,4 +12,4 @@ export const getServerSession = cache(async () => {
   })
 })
 
-export type ServerSession = Awaited<ReturnType<typeof getServerSession>>;
+export type ServerSession = Awaited<ReturnType<typeof getServerSession>>

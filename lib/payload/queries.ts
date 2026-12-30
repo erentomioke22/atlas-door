@@ -1,19 +1,16 @@
 // lib/payload/queries.ts
-import { getPayload } from 'payload';
-import config from '@payload-config';
-import type { PostLite, TagLite , ProductLite,CategoryLite } from '@/lib/types'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import type { PostLite, TagLite, ProductLite, CategoryLite } from '@/lib/types'
 import type { Where } from 'payload'
 import { unstable_cache } from 'next/cache'
 
-
- 
-
 async function getPayloadClient() {
-  return await getPayload({ config });
+  return await getPayload({ config })
 }
 
 export async function getHomePageData() {
-  const payload = await getPayloadClient();
+  const payload = await getPayloadClient()
 
   const [posts, products] = await Promise.all([
     payload.find({
@@ -34,21 +31,19 @@ export async function getHomePageData() {
         slug: { exists: true },
       },
     }),
-  ]);
+  ])
 
   return {
     posts: posts.docs,
     products: products.docs,
-  };
+  }
 }
 
-
 export async function getSinglePost(slug: string) {
-  const payload = await getPayloadClient();
+  const payload = await getPayloadClient()
 
   // ✅ decode کردن slug (چون ممکن است شامل %20 یا کاراکترهای encode شده باشد)
-  const decodedSlug = decodeURIComponent(slug).trim();
-
+  const decodedSlug = decodeURIComponent(slug).trim()
 
   // ====== ۱. جستجوی دقیق ======
   let result = await payload.find({
@@ -58,11 +53,11 @@ export async function getSinglePost(slug: string) {
     },
     limit: 1,
     depth: 2, // ✅ کاهش از 3 به 2
-  });
+  })
 
   // ====== ۲. اگر پیدا نشد، fallback با like ======
   if (result.docs.length === 0) {
-    console.log('⚠️ exact match failed, trying like...');
+    console.log('⚠️ exact match failed, trying like...')
     result = await payload.find({
       collection: 'posts',
       where: {
@@ -70,13 +65,13 @@ export async function getSinglePost(slug: string) {
       },
       limit: 1,
       depth: 2,
-    });
+    })
   }
 
   // ====== ۳. اگر هنوز پیدا نشد، با trim یا بدون فاصله ======
   if (result.docs.length === 0 && decodedSlug.includes(' ')) {
-    const noSpaceSlug = decodedSlug.replace(/\s+/g, ' ');
-    console.log('⚠️ trying with normalized spaces:', noSpaceSlug);
+    const noSpaceSlug = decodedSlug.replace(/\s+/g, ' ')
+    console.log('⚠️ trying with normalized spaces:', noSpaceSlug)
     result = await payload.find({
       collection: 'posts',
       where: {
@@ -84,24 +79,21 @@ export async function getSinglePost(slug: string) {
       },
       limit: 1,
       depth: 2,
-    });
+    })
   }
 
-  const post = result.docs[0];
+  const post = result.docs[0]
   if (!post) {
-    console.log('❌ Post not found for slug:', decodedSlug);
-    return null;
+    console.log('❌ Post not found for slug:', decodedSlug)
+    return null
   }
-
 
   // ====== پست‌های مرتبط ======
   const tagIds = Array.isArray(post.tags)
-    ? post.tags
-        .map((t: any) => (typeof t === 'object' ? t.id : t))
-        .filter(Boolean)
-    : [];
+    ? post.tags.map((t: any) => (typeof t === 'object' ? t.id : t)).filter(Boolean)
+    : []
 
-  let related: any = { docs: [] };
+  let related: any = { docs: [] }
   try {
     related = await payload.find({
       collection: 'posts',
@@ -112,9 +104,9 @@ export async function getSinglePost(slug: string) {
       limit: 6,
       sort: '-publishedAt',
       depth: 1, // ✅ کاهش depth برای related
-    });
+    })
   } catch (err) {
-    console.error('⚠️ related posts fetch failed:', err);
+    console.error('⚠️ related posts fetch failed:', err)
     // اگر with tags fail کرد، بدون tags امتحان کن
     try {
       related = await payload.find({
@@ -123,50 +115,44 @@ export async function getSinglePost(slug: string) {
         limit: 6,
         sort: '-publishedAt',
         depth: 1,
-      });
+      })
     } catch {}
   }
 
   // ====== زمان خواندن ======
-  const readingTime = estimateReadingTime(post.content);
+  const readingTime = estimateReadingTime(post.content)
 
   return {
     ...post,
     relatedPosts: related.docs,
     readingTime,
-  };
+  }
 }
 
 function estimateReadingTime(content: any): number {
   try {
-    const text = extractTextFromRichText(content);
-    const words = text.trim().split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 180));
+    const text = extractTextFromRichText(content)
+    const words = text.trim().split(/\s+/).filter(Boolean).length
+    return Math.max(1, Math.round(words / 180))
   } catch {
-    return 1;
+    return 1
   }
 }
 
 function extractTextFromRichText(node: any): string {
-  if (!node) return '';
-  if (typeof node === 'string') return node;
-  if (Array.isArray(node)) return node.map(extractTextFromRichText).join(' ');
+  if (!node) return ''
+  if (typeof node === 'string') return node
+  if (Array.isArray(node)) return node.map(extractTextFromRichText).join(' ')
   if (typeof node === 'object') {
-    let out = '';
-    if (node.text) out += node.text + ' ';
-    if (node.children) out += extractTextFromRichText(node.children);
-    return out;
+    let out = ''
+    if (node.text) out += node.text + ' '
+    if (node.children) out += extractTextFromRichText(node.children)
+    return out
   }
-  return '';
+  return ''
 }
 
-
-
-
-
-
 export const DEFAULT_POST_LIMIT = 9
-
 
 // lib/payload/queries.ts (بخش getPostsListData)
 
@@ -252,70 +238,58 @@ export const getPostsListData = unstable_cache(
   {
     revalidate: 120,
     tags: ['posts'],
-  }
+  },
 )
-
-
-
-
-
-
-
 
 // lib/payload/queries.ts (بخش محصول)
 
 export async function getSingleProduct(slug: string) {
-  const payload = await getPayloadClient();
-  const decodedSlug = decodeURIComponent(slug).trim();
+  const payload = await getPayloadClient()
+  const decodedSlug = decodeURIComponent(slug).trim()
 
   // ====== ۱. جستجوی دقیق ======
   let result = await payload.find({
     collection: 'products',
     where: {
-      and: [
-        { slug: { equals: slug } },
-        { _status: { equals: 'published' } },
-      ],
+      and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
     },
     limit: 1,
-    depth: 3, 
+    depth: 3,
     overrideAccess: true,
-  });
+  })
 
   // ====== ۲. fallback با like ======
   if (result.docs.length === 0) {
-    console.log('⚠️ exact match failed for product, trying like...');
+    console.log('⚠️ exact match failed for product, trying like...')
     result = await payload.find({
       collection: 'products',
       where: { slug: { like: decodedSlug } },
       limit: 1,
       depth: 3,
-    });
+    })
   }
 
   // ====== ۳. fallback نهایی ======
   if (result.docs.length === 0 && decodedSlug.includes(' ')) {
-    const noSpaceSlug = decodedSlug.replace(/\s+/g, ' ');
+    const noSpaceSlug = decodedSlug.replace(/\s+/g, ' ')
     result = await payload.find({
       collection: 'products',
       where: { slug: { like: noSpaceSlug } },
       limit: 1,
       depth: 3,
-    });
+    })
   }
 
-  const product = result.docs[0];
+  const product = result.docs[0]
   if (!product) {
-    console.log('❌ Product not found for slug:', decodedSlug);
-    return null;
+    console.log('❌ Product not found for slug:', decodedSlug)
+    return null
   }
 
   // ====== محصولات مرتبط (بر اساس دسته‌بندی) ======
-  const categoryId = typeof product.category === 'object' 
-    ? product.category?.id 
-    : product.category;
+  const categoryId = typeof product.category === 'object' ? product.category?.id : product.category
 
-  let related: any = { docs: [] };
+  let related: any = { docs: [] }
   if (categoryId) {
     try {
       related = await payload.find({
@@ -343,9 +317,9 @@ export async function getSingleProduct(slug: string) {
         sort: '-createdAt',
         depth: 2, // depth کمتر برای related
         overrideAccess: true,
-      });
+      })
     } catch (err) {
-      console.error('⚠️ related products fetch failed:', err);
+      console.error('⚠️ related products fetch failed:', err)
       try {
         related = await payload.find({
           collection: 'products',
@@ -354,7 +328,7 @@ export async function getSingleProduct(slug: string) {
           sort: '-createdAt',
           depth: 2,
           overrideAccess: true,
-        });
+        })
       } catch {}
     }
   }
@@ -362,34 +336,27 @@ export async function getSingleProduct(slug: string) {
   return {
     ...product,
     relatedProducts: related.docs,
-  };
+  }
 }
-
-
-
-
-
 
 // lib/payload/queries.ts (بخش لیست محصولات)
 
-export const DEFAULT_PRODUCT_LIMIT = 9;
+export const DEFAULT_PRODUCT_LIMIT = 9
 
 export const getProductsListData = unstable_cache(
   async (selectedCategory = '') => {
-    const payload = await getPayloadClient();
+    const payload = await getPayloadClient()
 
     // 1. پیدا کردن ID دسته‌بندی
-    let selectedCategoryId: string | null = null;
+    let selectedCategoryId: string | null = null
     if (selectedCategory) {
       const categoryResult = await payload.find({
         collection: 'categories',
         where: { slug: { equals: selectedCategory } },
         limit: 1,
         depth: 0,
-      });
-      selectedCategoryId = categoryResult.docs[0]?.id 
-        ? String(categoryResult.docs[0].id) 
-        : null;
+      })
+      selectedCategoryId = categoryResult.docs[0]?.id ? String(categoryResult.docs[0].id) : null
     }
 
     let productsWhere: Where = {
@@ -397,7 +364,7 @@ export const getProductsListData = unstable_cache(
         equals: 'published',
       },
     }
-    
+
     if (selectedCategory) {
       productsWhere = {
         and: [
@@ -440,17 +407,17 @@ export const getProductsListData = unstable_cache(
         limit: 10000,
         depth: 0,
       }),
-    ]);
+    ])
 
     // 4. شمارش دسته‌بندی‌ها در حافظه
-    const categoryCounts = new Map<string, number>();
+    const categoryCounts = new Map<string, number>()
     allProductsLight.docs.forEach((product: any) => {
-      const catRef = product.category;
-      const id = typeof catRef === 'object' ? catRef?.id : catRef;
+      const catRef = product.category
+      const id = typeof catRef === 'object' ? catRef?.id : catRef
       if (id) {
-        categoryCounts.set(String(id), (categoryCounts.get(String(id)) || 0) + 1);
+        categoryCounts.set(String(id), (categoryCounts.get(String(id)) || 0) + 1)
       }
-    });
+    })
 
     const categoriesWithCount: CategoryLite[] = categoriesResult.docs
       .map((cat) => ({
@@ -460,20 +427,17 @@ export const getProductsListData = unstable_cache(
         count: categoryCounts.get(String(cat.id)) || 0,
       }))
       .filter((cat) => cat.count > 0)
-      .sort((a, b) => b.count - a.count);
+      .sort((a, b) => b.count - a.count)
 
     return {
       products: productsResult.docs as unknown as ProductLite[],
       totalCount: productsResult.totalDocs,
       categories: categoriesWithCount,
-    };
+    }
   },
   ['products-list'],
   {
     revalidate: 120,
     tags: ['products'],
-  }
-);
-
-
-
+  },
+)

@@ -10,8 +10,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
-  const notFound = () =>
-    NextResponse.json({ error: 'فاکتور پیدا نشد.' }, { status: 404 })
+  const notFound = () => NextResponse.json({ error: 'فاکتور پیدا نشد.' }, { status: 404 })
 
   try {
     const { token } = await params
@@ -21,10 +20,7 @@ export async function GET(
     const { docs } = await payload.find({
       collection: 'invoices',
       where: {
-        and: [
-          { publicAccessToken: { equals: token } },
-          { enablePublicLink: { equals: true } },
-        ],
+        and: [{ publicAccessToken: { equals: token } }, { enablePublicLink: { equals: true } }],
       },
       limit: 1,
       depth: 1,

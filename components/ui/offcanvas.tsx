@@ -1,4 +1,4 @@
-'use client';
+'use client'
 
 import React, { useState, useEffect } from 'react'
 
@@ -13,8 +13,8 @@ type OffcanvasProps = {
   onClose?: unknown
   navbarSetIsOpen?: (isOpen: boolean) => void
   disabled?: boolean
-  closeOnEscape?: boolean;
-  closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean
+  closeOnBackdrop?: boolean
 }
 
 const Offcanvas: React.FC<OffcanvasProps> = ({
@@ -43,15 +43,15 @@ const Offcanvas: React.FC<OffcanvasProps> = ({
 
   // ✅ بستن با Escape
   useEffect(() => {
-    if (!isOpen || !closeOnEscape) return;
+    if (!isOpen || !closeOnEscape) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
-    };
+      if (e.key === 'Escape') setIsOpen(false)
+    }
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closeOnEscape]);
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, closeOnEscape])
 
   useEffect(() => {
     setIsOpen(false)
@@ -60,7 +60,13 @@ const Offcanvas: React.FC<OffcanvasProps> = ({
   return (
     <div>
       <div className="w-full">
-        <button type="button" className={`hover:brightness-95 dark:hover:brightness-120  duration-200 ${btnStyle}`} onClick={() => setIsOpen(!isOpen)} disabled={disabled} title='offcanvas button'>
+        <button
+          type="button"
+          className={`hover:brightness-95 dark:hover:brightness-120  duration-200 ${btnStyle}`}
+          onClick={() => setIsOpen(!isOpen)}
+          disabled={disabled}
+          title="offcanvas button"
+        >
           {title}
         </button>
       </div>
@@ -74,7 +80,9 @@ const Offcanvas: React.FC<OffcanvasProps> = ({
 
       <div
         className={`fixed inset-0  transition-opcaity duration-500 ease-in-out  z-60   ${
-          isOpen ? 'opacity-100 backdrop-blur-sm overflow-hidden overscroll-none' : 'opacity-0 invisible backdrop-blur-0 pointer-events-none'
+          isOpen
+            ? 'opacity-100 backdrop-blur-sm overflow-hidden overscroll-none'
+            : 'opacity-0 invisible backdrop-blur-0 pointer-events-none'
         } `}
         onClick={() => setIsOpen(false)}
       />

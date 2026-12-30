@@ -1,23 +1,17 @@
 // components/comments/commentTextArea.tsx
-'use client';
+'use client'
 
-import React, {
-  forwardRef,
-  useRef,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
-import { BsEmojiSmile } from 'react-icons/bs';
-import SimpleEmojiPicker from './simpleEmojiPicker';
-import TextArea from '../ui/TextArea';
+import React, { forwardRef, useRef, useState, useEffect, useCallback } from 'react'
+import { BsEmojiSmile } from 'react-icons/bs'
+import SimpleEmojiPicker from './simpleEmojiPicker'
+import TextArea from '../ui/TextArea'
 interface CommentTextAreaProps {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  error?: string;
-  maxLength?: number;
-  disabled?: boolean;
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  error?: string
+  maxLength?: number
+  disabled?: boolean
 }
 
 const CommentTextArea = forwardRef<HTMLTextAreaElement, CommentTextAreaProps>(
@@ -30,33 +24,30 @@ const CommentTextArea = forwardRef<HTMLTextAreaElement, CommentTextAreaProps>(
       maxLength = 500,
       disabled = false,
     },
-    ref
+    ref,
   ) => {
-    const [showEmoji, setShowEmoji] = useState(false);
-    const [pickerPosition, setPickerPosition] = useState<'top' | 'bottom'>(
-      'top'
-    );
-    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const pickerRef = useRef<HTMLDivElement | null>(null);
-    const buttonRef = useRef<HTMLButtonElement | null>(null);
+    const [showEmoji, setShowEmoji] = useState(false)
+    const [pickerPosition, setPickerPosition] = useState<'top' | 'bottom'>('top')
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+    const pickerRef = useRef<HTMLDivElement | null>(null)
+    const buttonRef = useRef<HTMLButtonElement | null>(null)
 
     // ✅ ترکیب refها
     const setRefs = (el: HTMLTextAreaElement | null) => {
-      textareaRef.current = el;
+      textareaRef.current = el
       if (typeof ref === 'function') {
-        ref(el);
+        ref(el)
       } else if (ref) {
-        (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current =
-          el;
+        ;(ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = el
       }
-    };
+    }
 
     // ✅ بستن picker با کلیک بیرون
     useEffect(() => {
-      if (!showEmoji) return;
+      if (!showEmoji) return
 
       const handleClickOutside = (e: MouseEvent) => {
-        const target = e.target as Node;
+        const target = e.target as Node
 
         // اگه کلیک روی picker یا button نبود، ببند
         if (
@@ -65,87 +56,83 @@ const CommentTextArea = forwardRef<HTMLTextAreaElement, CommentTextAreaProps>(
           buttonRef.current &&
           !buttonRef.current.contains(target)
         ) {
-          setShowEmoji(false);
+          setShowEmoji(false)
         }
-      };
+      }
 
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setShowEmoji(false);
-      };
+        if (e.key === 'Escape') setShowEmoji(false)
+      }
 
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('keydown', handleEscape);
+      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('keydown', handleEscape)
 
       return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-        document.removeEventListener('keydown', handleEscape);
-      };
-    }, [showEmoji]);
+        document.removeEventListener('mousedown', handleClickOutside)
+        document.removeEventListener('keydown', handleEscape)
+      }
+    }, [showEmoji])
 
     // ✅ محاسبه موقعیت picker
     useEffect(() => {
-      if (!showEmoji || !buttonRef.current) return;
+      if (!showEmoji || !buttonRef.current) return
 
-      const buttonRect = buttonRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - buttonRect.bottom;
-      const spaceAbove = buttonRect.top;
+      const buttonRect = buttonRef.current.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - buttonRect.bottom
+      const spaceAbove = buttonRect.top
 
       // اگه فضای کافی پایین نبود، برو بالا
-      const pickerHeight = 320; // ارتفاع تقریبی picker
+      const pickerHeight = 320 // ارتفاع تقریبی picker
 
       if (spaceBelow < pickerHeight && spaceAbove > spaceBelow) {
-        setPickerPosition('top');
+        setPickerPosition('top')
       } else {
-        setPickerPosition('bottom');
+        setPickerPosition('bottom')
       }
-    }, [showEmoji]);
+    }, [showEmoji])
 
     // ✅ اضافه کردن ایموجی در محل cursor
     const handleEmojiSelect = useCallback(
       (emoji: string) => {
-        const textarea = textareaRef.current;
-        if (!textarea) return;
+        const textarea = textareaRef.current
+        if (!textarea) return
 
-        const start = textarea.selectionStart;
-        const end = textarea.selectionEnd;
-        const newValue = value.slice(0, start) + emoji + value.slice(end);
+        const start = textarea.selectionStart
+        const end = textarea.selectionEnd
+        const newValue = value.slice(0, start) + emoji + value.slice(end)
 
-        onChange(newValue);
+        onChange(newValue)
 
         // ✅ برگردوندن focus و cursor
         requestAnimationFrame(() => {
-          textarea.focus();
-          const newPos = start + emoji.length;
-          textarea.setSelectionRange(newPos, newPos);
-        });
+          textarea.focus()
+          const newPos = start + emoji.length
+          textarea.setSelectionRange(newPos, newPos)
+        })
       },
-      [value, onChange]
-    );
+      [value, onChange],
+    )
 
-    const remaining = maxLength - value.length;
-    const isNearLimit = remaining < 50;
-    const isOverLimit = remaining < 0;
+    const remaining = maxLength - value.length
+    const isNearLimit = remaining < 50
+    const isOverLimit = remaining < 0
 
     return (
       <div className="w-full relative">
-<TextArea
-ref={setRefs}
-value={value}
-onChange={(e) => onChange(e.target.value)}
-placeholder={placeholder}
-disabled={disabled}
-maxLength={maxLength}
-rows={2}
-spellCheck="false"
-className={`resize-none w-full appearance-none  rounded-xl px-3 py-3 block  text-sm focus:outline-none dark:bg-dcard  bg-lcard  duration-200
-  ${
-    error
-      ? 'border-red  focus:ring-2 ring-red'
-      : 'focus:ring-2 ring-black dark:ring-white'
-  }
+        <TextArea
+          ref={setRefs}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          disabled={disabled}
+          maxLength={maxLength}
+          rows={2}
+          spellCheck="false"
+          className={`resize-none w-full appearance-none  rounded-xl px-3 py-3 block  text-sm focus:outline-none dark:bg-dcard  bg-lcard  duration-200
+  ${error ? 'border-red  focus:ring-2 ring-red' : 'focus:ring-2 ring-black dark:ring-white'}
   ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
 `}
-/>
+        />
 
         {/* ====== نوار پایین: Emoji + Counter ====== */}
         <div className=" flex justify-between items-center">
@@ -203,15 +190,12 @@ className={`resize-none w-full appearance-none  rounded-xl px-3 py-3 block  text
         </div>
 
         {/* ====== خطا ====== */}
-        {error && (
-          <p className="text-red-500 text-[10px] mt-1">{error}</p>
-        )}
+        {error && <p className="text-red-500 text-[10px] mt-1">{error}</p>}
       </div>
-    );
-  }
-);
+    )
+  },
+)
 
-CommentTextArea.displayName = 'CommentTextArea';
+CommentTextArea.displayName = 'CommentTextArea'
 
-export default CommentTextArea;
-
+export default CommentTextArea

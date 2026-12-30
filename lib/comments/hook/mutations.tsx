@@ -3,11 +3,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import {
-  deleteComment,
-  submitComment,
-  editComment,
-} from '@/lib/comments/action'   // ← از actions جدید
+import { deleteComment, submitComment, editComment } from '@/lib/comments/action' // ← از actions جدید
 import type { CommentTarget, SortCategory } from '@/lib/types'
 
 type SubmitCommentArgs = {
@@ -30,10 +26,7 @@ function getQueryKey(target: CommentTarget, category: SortCategory) {
   return ['comments', target.targetType, target.targetId, category]
 }
 
-export function useSubmitCommentMutation(
-  target: CommentTarget,
-  category: SortCategory
-) {
+export function useSubmitCommentMutation(target: CommentTarget, category: SortCategory) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -64,10 +57,7 @@ export function useSubmitCommentMutation(
   })
 }
 
-export function useEditCommentMutation(
-  target: CommentTarget,
-  category: SortCategory
-) {
+export function useEditCommentMutation(target: CommentTarget, category: SortCategory) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -101,10 +91,7 @@ export function useEditCommentMutation(
   })
 }
 
-export function useDeleteCommentMutation(
-  target: CommentTarget,
-  category: SortCategory
-) {
+export function useDeleteCommentMutation(target: CommentTarget, category: SortCategory) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -130,9 +117,7 @@ export function useDeleteCommentMutation(
             const idsToRemove = getAllDescendantIds(page.comments, deleted.id)
             return {
               ...page,
-              comments: page.comments.filter(
-                (c: any) => !idsToRemove.includes(c.id)
-              ),
+              comments: page.comments.filter((c: any) => !idsToRemove.includes(c.id)),
             }
           }),
         }

@@ -56,12 +56,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       >
         {error}
       </div>
-
-
     </>
   ),
 )
 
 Input.displayName = 'Input'
 export default Input
-

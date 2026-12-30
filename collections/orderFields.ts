@@ -1,6 +1,5 @@
-
 import type { Field } from 'payload'
-import {adminOnlyFieldAccess } from '@/lib/auth-utils'
+import { adminOnlyFieldAccess } from '@/lib/auth-utils'
 export const orderFields: Field[] = [
   {
     name: 'discountSnapshot',

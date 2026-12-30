@@ -1,33 +1,25 @@
-import { DiscountFields } from "./ecommerce/pricing";
-
+import { DiscountFields } from './ecommerce/pricing'
 
 export interface UserLite {
-  id: string;
-  name?: string | null;
-  displayName?: string | null;
-  image?: string | null;
-  username?: string | null;
-  role?: string | null;
+  id: string
+  name?: string | null
+  displayName?: string | null
+  image?: string | null
+  username?: string | null
+  role?: string | null
 }
-
-
 
 export interface ProductsListResponse {
-  products: ProductLite[];
-  totalCount: number;
-  categories: CategoryLite[];
+  products: ProductLite[]
+  totalCount: number
+  categories: CategoryLite[]
 }
-
 
 export interface PostsListResponse {
-  posts: PostLite[];
-  totalCount: number;
-  tags: TagLite[];
+  posts: PostLite[]
+  totalCount: number
+  tags: TagLite[]
 }
-
-
-
-
 
 export interface DiscountResult {
   isDiscountActive: boolean
@@ -37,110 +29,94 @@ export interface DiscountResult {
   discountPercent: number
 }
 
-
-
-
 // ====== تایپ‌های کامنت ======
 export type CommentUser = {
-  id: string;
-  name?: string | null;
-  displayName?: string | null;
-  image?: string | null;
-};
+  id: string
+  name?: string | null
+  displayName?: string | null
+  image?: string | null
+}
 
 export type CommentItem = {
-  id: string;
-  content: string;
-  createdAt: string | Date;
-  userId?: string | null;
-  user?: CommentUser | null;
-  parent?: { id: string; user?: CommentUser | null; content: string } | null;
-  replies?: CommentItem[];
-  _count?: { replies?: number };
-};
+  id: string
+  content: string
+  createdAt: string | Date
+  userId?: string | null
+  user?: CommentUser | null
+  parent?: { id: string; user?: CommentUser | null; content: string } | null
+  replies?: CommentItem[]
+  _count?: { replies?: number }
+}
 
 export type CommentsPage = {
-  comments: CommentItem[];
-  nextCursor?: string | null;
-  error?: string;
-};
+  comments: CommentItem[]
+  nextCursor?: string | null
+  error?: string
+}
 
 // ====== تایپ پست برای کامنت‌ها ======
 export interface CommentPostLite {
-  id: string;      // _id از Sanity
-  userId: string;  // نویسنده پست (نام یا id)
-  discussions?: boolean;
-  user?: { id: string };
+  id: string // _id از Sanity
+  userId: string // نویسنده پست (نام یا id)
+  discussions?: boolean
+  user?: { id: string }
 }
 
-
-
-
-
 export type CommentTarget = {
-  targetType: CommentTargetType;
-  targetId: string;
-  targetOwnerId?: string | null; // برای notification
-  discussions?: boolean;
-};
-
-
-
+  targetType: CommentTargetType
+  targetId: string
+  targetOwnerId?: string | null // برای notification
+  discussions?: boolean
+}
 
 export interface OrderItemLite {
-  id: string;
-  quantity: number;
-  price: number;
-  originalPrice: number | null;
-  discount: number | null;
-  productId: string;
-  colorId: string;
-  productName: string | null;
-  productSlug: string | null;
-  productImage: string | null;
-  colorName: string | null;
-  colorHex: string | null;
+  id: string
+  quantity: number
+  price: number
+  originalPrice: number | null
+  discount: number | null
+  productId: string
+  colorId: string
+  productName: string | null
+  productSlug: string | null
+  productImage: string | null
+  colorName: string | null
+  colorHex: string | null
 }
 
 export interface OrderLite {
-  id: string;
-  orderCode: string;
-  status: OrderStatus;
-  total: number;
-  paymentId: string | null;
-  paymentDate: string | null;
-  recipient: string;
-  phone: string | null;
-  address: string | null;
-  notes: string | null;
-  adminNote: string | null;
-  createdAt: string;
-  updatedAt: string;
-  items: OrderItemLite[];
+  id: string
+  orderCode: string
+  status: OrderStatus
+  total: number
+  paymentId: string | null
+  paymentDate: string | null
+  recipient: string
+  phone: string | null
+  address: string | null
+  notes: string | null
+  adminNote: string | null
+  createdAt: string
+  updatedAt: string
+  items: OrderItemLite[]
 }
 
 export interface OrderResponse {
-  orders: OrderLite[];
-  totalCount: number;
-  error?: string;
+  orders: OrderLite[]
+  totalCount: number
+  error?: string
 }
 
 // ====== تب‌های سفارشات ======
-export type OrderTab = 
-  | 'ALL'
-  | 'PENDING'
-  | 'PAID'
-  | 'PROCESSING'
-  | 'SHIPPED'
-  | 'DELIVERED'
-  | 'CANCELLED';
+export type OrderTab =
+  'ALL' | 'PENDING' | 'PAID' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
 
 export const ORDER_TABS: Array<{
-  key: OrderTab;
-  label: string;
-  statuses: OrderStatus[];
-  color: string;
-  icon: string;
+  key: OrderTab
+  label: string
+  statuses: OrderStatus[]
+  color: string
+  icon: string
 }> = [
   {
     key: 'ALL',
@@ -184,16 +160,16 @@ export const ORDER_TABS: Array<{
     color: 'text-red-500',
     icon: '❌',
   },
-];
+]
 
 // ====== نقشه وضعیت ======
 export const ORDER_STATUS_MAP: Record<
   OrderStatus,
   {
-    label: string;
-    color: string;
-    bgColor: string;
-    progress: number;
+    label: string
+    color: string
+    bgColor: string
+    progress: number
   }
 > = {
   PENDING: {
@@ -250,100 +226,79 @@ export const ORDER_STATUS_MAP: Record<
     bgColor: 'bg-red-500',
     progress: 100,
   },
-};
-
-
+}
 
 // lib/list/types.ts
-export type ListType = 'posts' | 'products';
+export type ListType = 'posts' | 'products'
 
 export interface FilterItem {
-  id: string;
-  name: string;
-  slug: string;
-  count: number;
+  id: string
+  name: string
+  slug: string
+  count: number
 }
 
 export interface InfiniteListProps<T extends { id: string }> {
-  initialItems: T[];
-  initialFilters: FilterItem[];
-  selectedFilter: string;
-  totalCount: number;
-  hasMore: boolean;
-  initialLimit: number;
-  loadMoreLimit: number;
-  listType: ListType;
-  filterKey: 'tag' | 'category';
-  emptyIcon: string;
-  emptyTitle: string;
-  emptyMessage: string;
-  emptyActionLabel: string;
-  itemPrefix?: string;
-  showAllLabel?: string;
-  moreLabel?: (count: number) => string;
-  countLabel: (count: number) => string;
-  renderItem: (item: T) => React.ReactNode;
-  onLoadMore: (params: {
-    filter: string;
-    start: number;
-    end: number;
-  }) => Promise<T[]>;
+  initialItems: T[]
+  initialFilters: FilterItem[]
+  selectedFilter: string
+  totalCount: number
+  hasMore: boolean
+  initialLimit: number
+  loadMoreLimit: number
+  listType: ListType
+  filterKey: 'tag' | 'category'
+  emptyIcon: string
+  emptyTitle: string
+  emptyMessage: string
+  emptyActionLabel: string
+  itemPrefix?: string
+  showAllLabel?: string
+  moreLabel?: (count: number) => string
+  countLabel: (count: number) => string
+  renderItem: (item: T) => React.ReactNode
+  onLoadMore: (params: { filter: string; start: number; end: number }) => Promise<T[]>
 }
 
-
-
 export interface SearchResults {
-  posts: PostLite[];
-  products: ProductLite[];
-  categories: CategoryLite[];
-  tags: TagLite[];
+  posts: PostLite[]
+  products: ProductLite[]
+  categories: CategoryLite[]
+  tags: TagLite[]
 }
 
 export interface SearchCounts {
-  posts: number;
-  products: number;
-  categories: number;
-  tags: number;
+  posts: number
+  products: number
+  categories: number
+  tags: number
 }
 
 export interface SearchResponse {
-  results: SearchResults;
-  counts: SearchCounts;
-  query: string;
+  results: SearchResults
+  counts: SearchCounts
+  query: string
 }
 
-
-
-
-
-
-
-
-
-
-
-
 export interface CategoryLite {
-  id: string;
-  title: string;
-  slug: string;
-  image?: string;
-  count: number;
+  id: string
+  title: string
+  slug: string
+  image?: string
+  count: number
 }
 
 export interface TagLite {
-  id: string;
-  name: string;
-  slug: string;
-  count: number;
+  id: string
+  name: string
+  slug: string
+  count: number
 }
 
-
-
 // lib/types.ts
-export type CommentTargetType = 'post' | 'product';
-export type SortCategory = 'latest' | 'oldest' | 'toppest';
-export type SearchTab = 'all' | 'posts' | 'products' | 'categories' | 'tags';
+export type CommentTargetType = 'post' | 'product'
+export type SortCategory = 'latest' | 'oldest' | 'toppest'
+export type SearchTab = 'all' | 'posts' | 'products' | 'categories' | 'tags'
 export type OrderStatus =
   | 'PENDING'
   | 'PAID'
@@ -353,164 +308,155 @@ export type OrderStatus =
   | 'READY'
   | 'SHIPPED'
   | 'DELIVERED'
-  | 'CANCELLED';
+  | 'CANCELLED'
 
 // ====== Post (Payload) ======
 export interface PostAuthor {
-  id?: string;
-  name: string;
-  displayName: string;
-  image?: string | null | { url: string };
+  id?: string
+  name: string
+  displayName: string
+  image?: string | null | { url: string }
 }
 
 export interface PostLite {
-  id: string ;
-  title: string;
-  slug: string;
-  desc?: string;
-  mainImage?: string | { url: string; alt?: string };
-  imageAlt?: string;
-  publishedAt?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  author?: PostAuthor;
-  tags?: Array<{ id: string; name: string; slug?: string }>;
-  discussions?: boolean;
+  id: string
+  title: string
+  slug: string
+  desc?: string
+  mainImage?: string | { url: string; alt?: string }
+  imageAlt?: string
+  publishedAt?: string
+  createdAt?: string
+  updatedAt?: string
+  author?: PostAuthor
+  tags?: Array<{ id: string; name: string; slug?: string }>
+  discussions?: boolean
 }
 
 export interface PostFull extends PostLite {
-  content: any;
-  relatedPosts: PostLite[];
-  readingTime?: number;
+  content: any
+  relatedPosts: PostLite[]
+  readingTime?: number
 }
 
 // ====== Product (Payload) ======
 export interface ProductColorLite {
-  id?: string;
-  color?: string;
-  hexCode?: string;
-  price: number;
-  discount: number | null;
-  name?: string;
-  stocks?: number;
-  stock?: number;
-  status?: string;
+  id?: string
+  color?: string
+  hexCode?: string
+  price: number
+  discount: number | null
+  name?: string
+  stocks?: number
+  stock?: number
+  status?: string
 }
-
-
 
 // ====== Category & Tag (Payload) ======
 export interface CategoryLite {
-  id: string;
-  title: string;
-  slug: string;
-  image?: string;
-  count: number;
+  id: string
+  title: string
+  slug: string
+  image?: string
+  count: number
 }
 
 export interface TagLite {
-  id: string;
-  name: string;
-  slug: string;
-  count: number;
+  id: string
+  name: string
+  slug: string
+  count: number
 }
 
 // ====== Search ======
 export interface SearchResults {
-  posts: PostLite[];
-  products: ProductLite[];
-  categories: CategoryLite[];
-  tags: TagLite[];
+  posts: PostLite[]
+  products: ProductLite[]
+  categories: CategoryLite[]
+  tags: TagLite[]
 }
 
 export interface SearchCounts {
-  posts: number;
-  products: number;
-  categories: number;
-  tags: number;
+  posts: number
+  products: number
+  categories: number
+  tags: number
 }
 
 export interface SearchResponse {
-  results: SearchResults;
-  counts: SearchCounts;
-  query: string;
+  results: SearchResults
+  counts: SearchCounts
+  query: string
 }
 
 export const SEARCH_TABS: Array<{
-  key: SearchTab;
-  label: string;
-  icon: string;
-  countKey: keyof SearchCounts | null;
+  key: SearchTab
+  label: string
+  icon: string
+  countKey: keyof SearchCounts | null
 }> = [
   { key: 'all', label: 'همه', icon: '🔍', countKey: null },
   { key: 'products', label: 'محصولات', icon: '🛍️', countKey: 'products' },
   { key: 'posts', label: 'مقالات', icon: '📝', countKey: 'posts' },
   { key: 'categories', label: 'دسته‌بندی', icon: '📁', countKey: 'categories' },
   { key: 'tags', label: 'برچسب‌ها', icon: '🏷️', countKey: 'tags' },
-];
+]
 
 // بقیه‌ی تایپ‌ها (Comment, Order, ...) بدون تغییر می‌مانند// lib/types.ts — اضافه کنید
 
 // ====== Notification ======
 export type NotificationType =
-| 'COMMENT'
-| 'REPLY'
-| 'POST'
-| 'PAID'
-| 'DELIVERED'
-| 'ORDER'
-| 'PRODUCT';
+  'COMMENT' | 'REPLY' | 'POST' | 'PAID' | 'DELIVERED' | 'ORDER' | 'PRODUCT'
 
-export type NotificationTargetType = 'post' | 'product' | 'order';
+export type NotificationTargetType = 'post' | 'product' | 'order'
 
 export interface NotificationIssuer {
-id: string;
-name?: string | null;
-displayName?: string | null;
-image?: string | null;
+  id: string
+  name?: string | null
+  displayName?: string | null
+  image?: string | null
 }
 
 export interface NotificationPostLite {
-slug: string;
-title: string;
-images: string[];
+  slug: string
+  title: string
+  images: string[]
 }
 
 export interface NotificationProductLite {
-slug: string;
-name: string;
-images: string[];
+  slug: string
+  name: string
+  images: string[]
 }
 
 export interface NotificationOrderLite {
-id: string;
-orderCode: string;
-total: number;
-status: string;
+  id: string
+  orderCode: string
+  total: number
+  status: string
 }
 
 export interface NotificationItem {
-id: string;
-type: NotificationType;
-read: boolean;
-createdAt: string | Date;
-targetType?: NotificationTargetType | string | null;
-targetId?: string | null;
-issuer: NotificationIssuer | null;
-recipient?: NotificationIssuer | null;
-post?: NotificationPostLite | null;
-product?: NotificationProductLite | null;
-order?: NotificationOrderLite | null;
+  id: string
+  type: NotificationType
+  read: boolean
+  createdAt: string | Date
+  targetType?: NotificationTargetType | string | null
+  targetId?: string | null
+  issuer: NotificationIssuer | null
+  recipient?: NotificationIssuer | null
+  post?: NotificationPostLite | null
+  product?: NotificationProductLite | null
+  order?: NotificationOrderLite | null
 }
 
 export interface NotificationsPage {
-notifications: NotificationItem[];
-nextCursor: string | null;
-unreadCount: number;
+  notifications: NotificationItem[]
+  nextCursor: string | null
+  unreadCount: number
 }
 
 // ====== Product (Payload Ecommerce) ======
-
 
 export interface ProductImageLite {
   id?: string
@@ -522,22 +468,27 @@ export interface ProductGalleryItem {
   id?: string
   caption?: string | null
   image?: number | ProductImageLite | null
-  variantOption?: number | {
-    id: number
-    label?: string
-    value?: string
-  } | null
+  variantOption?:
+    | number
+    | {
+        id: number
+        label?: string
+        value?: string
+      }
+    | null
 }
 
 export interface ProductVariantOptionLite {
   id?: number
   label?: string
   value?: string
-  variantType?: number | {
-    id: number
-    label?: string
-    name?: string
-  }
+  variantType?:
+    | number
+    | {
+        id: number
+        label?: string
+        name?: string
+      }
 }
 
 export interface ProductVariantLite extends DiscountFields {
@@ -583,11 +534,14 @@ export interface ProductLite {
   // تصویر اصلی که در API جستجو استخراج می‌کنیم
   mainImage?: string
 
-  category?: {
-    id: number | string
-    title: string
-    slug: string
-  } | number | null
+  category?:
+    | {
+        id: number | string
+        title: string
+        slug: string
+      }
+    | number
+    | null
 
   material?: string | null
   dimensions?: string | null
@@ -598,10 +552,12 @@ export interface ProductLite {
 
   gallery?: ProductGalleryItem[]
 
-  variants?: {
-    docs: ProductVariantLite[]
-    hasNextPage?: boolean
-  } | ProductVariantLite[]
+  variants?:
+    | {
+        docs: ProductVariantLite[]
+        hasNextPage?: boolean
+      }
+    | ProductVariantLite[]
 
   createdAt: string | Date
   updatedAt: string | Date

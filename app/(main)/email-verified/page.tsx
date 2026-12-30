@@ -1,10 +1,10 @@
-import {Button} from "@/components/ui/button";
-import type { Metadata } from "next";
-import Link from "next/link";
+import { Button } from '@/components/ui/button'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: "ایمیل تایید شد",
-};
+  title: 'ایمیل تایید شد',
+}
 
 export default function EmailVerifiedPage() {
   return (
@@ -19,5 +19,5 @@ export default function EmailVerifiedPage() {
         </Button>
       </div>
     </main>
-  );
+  )
 }

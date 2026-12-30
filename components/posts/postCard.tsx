@@ -1,56 +1,52 @@
-'use client';
+'use client'
 
-import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { IoShareOutline } from 'react-icons/io5';
-import { toast } from 'sonner';
-import moment from 'moment-jalaali';
-import { PostLite } from '@/lib/types';
-import ImageCom from '../ui/Image';
+import React from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { IoShareOutline } from 'react-icons/io5'
+import { toast } from 'sonner'
+import moment from 'moment-jalaali'
+import { PostLite } from '@/lib/types'
+import ImageCom from '../ui/Image'
 
-moment.loadPersian({ usePersianDigits: true });
+moment.loadPersian({ usePersianDigits: true })
 
 interface PostCardProps {
-  post: PostLite;
+  post: PostLite
 }
 
 function getImageUrl(image: any): string | null {
-  if (!image) return null;
-  if (typeof image === 'string') return image;
-  if (typeof image === 'object' && image.url) return image.url;
-  return null;
+  if (!image) return null
+  if (typeof image === 'string') return image
+  if (typeof image === 'object' && image.url) return image.url
+  return null
 }
-
-
 
 export default function PostCard({ post }: PostCardProps) {
   const handleShare = async () => {
-    const link = `/posts/${post.slug}`;
+    const link = `/posts/${post.slug}`
     try {
       if (navigator.share) {
         await navigator.share({
           title: post.title,
           text: post.desc || '',
           url: link,
-        });
+        })
       } else {
-        await navigator.clipboard.writeText(link);
-        toast.success('لینک کپی شد');
+        await navigator.clipboard.writeText(link)
+        toast.success('لینک کپی شد')
       }
     } catch {
       // کاربر لغو کرد
     }
-  };
+  }
 
   const formattedDate = post.createdAt
     ? moment(post.createdAt).locale('fa').fromNow()
-    : 'تاریخ نامعتبر';
+    : 'تاریخ نامعتبر'
 
-  const authorImage = getImageUrl(post.author?.image);
-  const mainImage = getImageUrl(post.mainImage);
-
-  
+  const authorImage = getImageUrl(post.author?.image)
+  const mainImage = getImageUrl(post.mainImage)
 
   return (
     <article className="bg-lcard dark:bg-dcard dark:hover:ring-dbtn sm:w-64 hover:ring-2 hover:ring-lbtn duration-500 max-sm:w-full rounded-3xl py-2 space-y-1 px-3 select-none">
@@ -69,26 +65,17 @@ export default function PostCard({ post }: PostCardProps) {
           )}
           <div className="flex flex-col truncate">
             <div>
-            <p className="truncate capitalize">{post.author?.displayName || 'ناشناس'}</p>
+              <p className="truncate capitalize">{post.author?.displayName || 'ناشناس'}</p>
             </div>
-            <p className="text-neutral-500 dark:text-neutral-400 truncate">
-              {formattedDate}
-            </p>
+            <p className="text-neutral-500 dark:text-neutral-400 truncate">{formattedDate}</p>
           </div>
         </div>
-        <button
-          aria-label="اشتراک‌گذاری"
-          className="text-sm my-auto"
-          onClick={handleShare}
-        >
+        <button aria-label="اشتراک‌گذاری" className="text-sm my-auto" onClick={handleShare}>
           <IoShareOutline className="text-[16px]" />
         </button>
       </div>
 
-      <Link
-        href={`/posts/${post.slug}`}
-        className="flex flex-col justify-between h-full"
-      >
+      <Link href={`/posts/${post.slug}`} className="flex flex-col justify-between h-full">
         <div>
           {mainImage && (
             <div className="relative  overflow-hidden">
@@ -121,5 +108,5 @@ export default function PostCard({ post }: PostCardProps) {
         </div>
       </Link>
     </article>
-  );
+  )
 }

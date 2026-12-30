@@ -15,9 +15,9 @@ export const Comments: CollectionConfig = {
     update: ({ req: { user } }) => !!user,
     delete: ({ req: { user } }) => {
       if (!user) return false
-    
+
       if (isAdminUser(user as User)) return true
-    
+
       return {
         user: {
           equals: user.id,
@@ -75,10 +75,8 @@ export const Comments: CollectionConfig = {
             })
 
             const parentUser = parent.user
-            const parentUserId =
-              typeof parentUser === 'object' ? parentUser?.id : parentUser
-            const currentUserId =
-              typeof data.user === 'object' ? data.user?.id : data.user
+            const parentUserId = typeof parentUser === 'object' ? parentUser?.id : parentUser
+            const currentUserId = typeof data.user === 'object' ? data.user?.id : data.user
 
             if (parentUserId && parentUserId !== currentUserId) {
               await req.payload.create({

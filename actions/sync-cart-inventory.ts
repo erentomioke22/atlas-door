@@ -35,9 +35,7 @@ function getStock(value: unknown): number | null {
   return Math.floor(stock)
 }
 
-export async function verifyCartOwnership(
-  cartID: number,
-): Promise<boolean> {
+export async function verifyCartOwnership(cartID: number): Promise<boolean> {
   if (!Number.isSafeInteger(cartID) || cartID <= 0) {
     return false
   }
@@ -84,9 +82,7 @@ export async function verifyCartOwnership(
   }
 }
 
-export async function syncCartInventory(
-  cartID: number,
-): Promise<SyncResult> {
+export async function syncCartInventory(cartID: number): Promise<SyncResult> {
   if (!Number.isSafeInteger(cartID) || cartID <= 0) {
     throw new Error('شناسه سبد خرید معتبر نیست.')
   }
@@ -125,10 +121,7 @@ export async function syncCartInventory(
 
   const customerID = getRelationID(cart.customer)
 
-  if (
-    !customerID ||
-    customerID !== String(user.id)
-  ) {
+  if (!customerID || customerID !== String(user.id)) {
     throw new Error('این سبد خرید متعلق به شما نیست.')
   }
 
@@ -145,11 +138,7 @@ export async function syncCartInventory(
 
     const quantity = Number(item.quantity)
 
-    if (
-      !productID ||
-      !Number.isSafeInteger(quantity) ||
-      quantity <= 0
-    ) {
+    if (!productID || !Number.isSafeInteger(quantity) || quantity <= 0) {
       removed++
       continue
     }
@@ -211,17 +200,17 @@ export async function syncCartInventory(
       continue
     }
 
-// موجودی محدود: اصلاح تعداد سبد خرید
-if (quantity > stock) {
-  reduced++
+    // موجودی محدود: اصلاح تعداد سبد خرید
+    if (quantity > stock) {
+      reduced++
 
-  nextItems.push({
-    ...item,
-    quantity: stock,
-  })
+      nextItems.push({
+        ...item,
+        quantity: stock,
+      })
 
-  continue
-}
+      continue
+    }
 
     nextItems.push({
       ...item,

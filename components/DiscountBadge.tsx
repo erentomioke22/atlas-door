@@ -1,4 +1,3 @@
-
 import { calculateDiscount } from '@/lib/ecommerce/pricing'
 import type { DiscountFields } from '@/lib/ecommerce/pricing'
 interface Props {
@@ -6,14 +5,8 @@ interface Props {
   discount?: DiscountFields | null
 }
 
-export function DiscountBadge({
-  price,
-  discount,
-}: Props) {
-  const result = calculateDiscount(
-    price,
-    discount ?? {},
-  )
+export function DiscountBadge({ price, discount }: Props) {
+  const result = calculateDiscount(price, discount ?? {})
 
   if (!result.isDiscountActive) {
     return null

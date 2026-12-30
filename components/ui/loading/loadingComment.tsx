@@ -1,6 +1,6 @@
-import React from "react";
+import React from 'react'
 
-const LoadingComment : React.FC = () => {
+const LoadingComment: React.FC = () => {
   return (
     <div className="rounded-3xl w-full mx-auto  ">
       <div className="animate-pulse space-y-5 ">
@@ -21,7 +21,7 @@ const LoadingComment : React.FC = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default LoadingComment;
+export default LoadingComment

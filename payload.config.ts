@@ -13,20 +13,27 @@ import { Comments } from './collections/Comments'
 import { Notifications } from './collections/Notifications'
 import { Categories } from './collections/Categories'
 import { payloadTheme } from 'payload-theme'
-import { seoPlugin } from '@payloadcms/plugin-seo';
+import { seoPlugin } from '@payloadcms/plugin-seo'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { Invoices } from './collections/Invoices'
 import { Contracts } from './collections/Contracts'
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
-import { isAdmin, isAuthenticated, isCustomer, isDocumentOwner, adminOrPublishedStatus, adminOnlyFieldAccess } from './lib/auth-utils'
+import {
+  isAdmin,
+  isAuthenticated,
+  isCustomer,
+  isDocumentOwner,
+  adminOrPublishedStatus,
+  adminOnlyFieldAccess,
+} from './lib/auth-utils'
 import { discountFields } from './collections/discountFields'
 import { productFields } from './collections/productFields'
 import { orderFields } from './collections/orderFields'
 import { addressFields } from './collections/addressFields'
 import { codAdapter } from './lib/payment/cod-adapter'
 import { validateCheckoutProduct } from './lib/validateCheckoutProduct'
-import { syncOrderInventory,orderStatusOptions } from './hook/orderInventory'
+import { syncOrderInventory, orderStatusOptions } from './hook/orderInventory'
 // import { janitor } from '@seshuk/payload-plugin-janitor'
 // import { Products } from './collections/Products'
 // import { Orders } from './collections/Orders'
@@ -35,22 +42,18 @@ import { syncOrderInventory,orderStatusOptions } from './hook/orderInventory'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-
 const payloadSecret = process.env.PAYLOAD_SECRET
 
 if (!payloadSecret) {
-  throw new Error(
-    'PAYLOAD_SECRET environment variable is required.',
-  )
+  throw new Error('PAYLOAD_SECRET environment variable is required.')
 }
-
 
 export default buildConfig({
   admin: {
     user: 'users',
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Media, Tags,Posts,Comments,Notifications,Categories,Invoices,Contracts],
+  collections: [Media, Tags, Posts, Comments, Notifications, Categories, Invoices, Contracts],
   editor,
   secret: payloadSecret,
   typescript: {
@@ -61,27 +64,28 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL,
     },
   }),
-  email: process.env.EMAIL_USER && process.env.EMAIL_PASS
-  ? nodemailerAdapter({
-      defaultFromAddress: process.env.EMAIL_USER,
-      defaultFromName: 'Atlas Door',
-      transportOptions: {
-        host: 'smtp.gmail.com',
-        service: 'gmail',
-        port: 465,
-        secure: true,
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      },
-    })
-  : undefined,
+  email:
+    process.env.EMAIL_USER && process.env.EMAIL_PASS
+      ? nodemailerAdapter({
+          defaultFromAddress: process.env.EMAIL_USER,
+          defaultFromName: 'Atlas Door',
+          transportOptions: {
+            host: 'smtp.gmail.com',
+            service: 'gmail',
+            port: 465,
+            secure: true,
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS,
+            },
+          },
+        })
+      : undefined,
   plugins: [
     betterAuthPlugin(payloadAuthOptions),
     uploadthingStorage({
       collections: {
-        media: true, // 
+        media: true, //
       },
       options: {
         token: process.env.UPLOADTHING_TOKEN || '',
@@ -90,13 +94,11 @@ export default buildConfig({
     }),
     payloadTheme({ accent: '#0d9488' }),
     seoPlugin({
-      collections: [
-        'posts',
-      ],
+      collections: ['posts'],
       uploadsCollection: 'media',
       generateTitle: ({ doc }) => `${doc.title}`,
-      generateDescription: ({ doc }) => doc.desc, 
-      tabbedUI: true, 
+      generateDescription: ({ doc }) => doc.desc,
+      tabbedUI: true,
     }),
     ecommercePlugin({
       access: {
@@ -127,51 +129,40 @@ export default buildConfig({
         variants: {
           variantsCollectionOverride: ({ defaultCollection }) => ({
             ...defaultCollection,
-            versions: false,  
+            versions: false,
             access: {
               ...defaultCollection.access,
               read: () => true,
-            },   
-            fields: [
-              ...defaultCollection.fields,
-              ...discountFields,
-            ],
+            },
+            fields: [...defaultCollection.fields, ...discountFields],
           }),
         },
-      
+
         productsCollectionOverride: ({ defaultCollection }) => {
           // فیلدهایی که خودمان تعریف کرده‌ایم
           const customFieldNames = new Set(
             productFields.flatMap((field) =>
-              'name' in field && typeof field.name === 'string'
-                ? [field.name]
-                : [],
+              'name' in field && typeof field.name === 'string' ? [field.name] : [],
             ),
           )
-        
+
           return {
             ...defaultCollection,
-        
+
             admin: {
               ...defaultCollection.admin,
-        
+
               useAsTitle: 'title',
-        
-              defaultColumns: [
-                'title',
-                'slug',
-                'category',
-                'createdAt',
-                'updatedAt',
-              ],
-        
+
+              defaultColumns: ['title', 'slug', 'category', 'createdAt', 'updatedAt'],
+
               listSearchableFields: ['title', 'slug'],
             },
-        
+
             access: {
               ...defaultCollection.access,
             },
-        
+
             fields: [
               // جلوگیری از تعریف دوباره فیلدهایی مثل title و slug
               ...defaultCollection.fields.filter(
@@ -182,32 +173,25 @@ export default buildConfig({
                     customFieldNames.has(field.name)
                   ),
               ),
-        
+
               ...productFields,
             ],
           }
-        }},
+        },
+      },
       orders: {
         ordersCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
-      
+
           admin: {
             ...defaultCollection.admin,
-            defaultColumns: [
-              'id',
-              'customer',
-              'status',
-              'createdAt',
-            ],
+            defaultColumns: ['id', 'customer', 'status', 'createdAt'],
           },
           hooks: {
             ...defaultCollection.hooks,
-            beforeChange: [
-              ...(defaultCollection.hooks?.beforeChange ?? []),
-              syncOrderInventory,
-            ],
+            beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), syncOrderInventory],
           },
-        
+
           fields: [
             ...defaultCollection.fields.map((field) =>
               field.type === 'select' && field.name === 'status'
@@ -217,7 +201,7 @@ export default buildConfig({
             ...orderFields,
           ],
         }),
-      },     
+      },
       addresses: {
         supportedCountries: [
           {
@@ -226,20 +210,19 @@ export default buildConfig({
           },
         ],
         addressesCollectionOverride: addressFields,
-      },    
+      },
       payments: {
         paymentMethods: [codAdapter],
       },
     }),
     importExportPlugin({
-      collections: [{ slug: 'users' }, { slug: 'posts' },{ slug: 'products' },{slug:'orders'}],
+      collections: [{ slug: 'users' }, { slug: 'posts' }, { slug: 'products' }, { slug: 'orders' }],
     }),
-
 
     // janitor({
     //   collections: { media: true ,tags: true ,posts: true ,products: true ,categories: true },
     // }),
-        // payloadAiPlugin({
+    // payloadAiPlugin({
     //   collections: {
     //     [Posts.slug]: true,
     //   },

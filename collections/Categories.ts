@@ -16,8 +16,7 @@ export const Categories: CollectionConfig = {
     },
     slugField({
       useAsSlug: 'title',
-      slugify: ({ valueToSlugify }) =>
-        generateSlug(valueToSlugify),
+      slugify: ({ valueToSlugify }) => generateSlug(valueToSlugify),
     }),
   ],
 }

@@ -13,37 +13,37 @@ export const Notifications: CollectionConfig = {
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false
-  
+
       if (isAdminUser(user as User)) return true
-  
+
       return {
         recipient: {
           equals: user.id,
         },
       }
     },
-  
+
     create: ({ req: { user } }) => {
       return isAdminUser(user as User | null)
     },
-  
+
     update: ({ req: { user } }) => {
       if (!user) return false
-  
+
       if (isAdminUser(user as User)) return true
-  
+
       return {
         recipient: {
           equals: user.id,
         },
       }
     },
-  
+
     delete: ({ req: { user } }) => {
       if (!user) return false
-  
+
       if (isAdminUser(user as User)) return true
-  
+
       return {
         recipient: {
           equals: user.id,
@@ -51,7 +51,7 @@ export const Notifications: CollectionConfig = {
       }
     },
   },
-  
+
   fields: [
     {
       name: 'type',

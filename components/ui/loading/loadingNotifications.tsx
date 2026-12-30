@@ -1,6 +1,6 @@
-import React from "react";
+import React from 'react'
 
-const LoadingNotifications : React.FC = () => {
+const LoadingNotifications: React.FC = () => {
   return (
     <div className="w-full mx-auto">
       <div className="animate-pulse space-y-3 ">
@@ -21,7 +21,7 @@ const LoadingNotifications : React.FC = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default LoadingNotifications;
+export default LoadingNotifications

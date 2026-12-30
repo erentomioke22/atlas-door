@@ -1,87 +1,76 @@
-'use client';
+'use client'
 
-import { useEffect, useState, useMemo } from 'react';
-import { IoClose } from 'react-icons/io5';
-import { FaBook } from 'react-icons/fa6';
-import Offcanvas from '../ui/offcanvas';
-import { Button } from '../ui/button';
-import {
-  extractHeadingsFromLexical,
-  type HeadingItem,
-} from '@/lib/payload/tocHelpers';
+import { useEffect, useState, useMemo } from 'react'
+import { IoClose } from 'react-icons/io5'
+import { FaBook } from 'react-icons/fa6'
+import Offcanvas from '../ui/offcanvas'
+import { Button } from '../ui/button'
+import { extractHeadingsFromLexical, type HeadingItem } from '@/lib/payload/tocHelpers'
 
 interface TableOfContentsProps {
-  content: any; // محتوای Lexical از Payload
-  postId?: string;
+  content: any // محتوای Lexical از Payload
+  postId?: string
 }
 
-const TableOfContents: React.FC<TableOfContentsProps> = ({
-  content,
-  postId,
-}) => {
-  const [activeId, setActiveId] = useState<string>('');
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [close, setClose] = useState<boolean>(false);
+const TableOfContents: React.FC<TableOfContentsProps> = ({ content, postId }) => {
+  const [activeId, setActiveId] = useState<string>('')
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const [close, setClose] = useState<boolean>(false)
 
   // ====== استخراج هدینگ‌ها ======
-  const headings: HeadingItem[] = useMemo(
-    () => extractHeadingsFromLexical(content),
-    [content]
-  );
+  const headings: HeadingItem[] = useMemo(() => extractHeadingsFromLexical(content), [content])
 
   // ====== اضافه کردن id به هدینگ‌های رندرشده در DOM + ردیابی هدینگ فعال ======
   useEffect(() => {
-    if (headings.length === 0) return;
+    if (headings.length === 0) return
 
-    const contentEl = document.querySelector('.content');
-    if (!contentEl) return;
+    const contentEl = document.querySelector('.content')
+    if (!contentEl) return
 
-    const elements = contentEl.querySelectorAll<HTMLHeadingElement>(
-      'h1, h2, h3, h4, h5, h6'
-    );
+    const elements = contentEl.querySelectorAll<HTMLHeadingElement>('h1, h2, h3, h4, h5, h6')
 
     // اگر تعداد هدینگ‌های DOM با هدینگ‌های استخراج شده برابر است، id بگذار
-    const usable = Array.from(elements).slice(0, headings.length);
+    const usable = Array.from(elements).slice(0, headings.length)
     usable.forEach((el, idx) => {
-      el.id = headings[idx].id;
+      el.id = headings[idx].id
       // برای اسکرول نرم با هدر ثابت
-      el.style.scrollMarginTop = '120px';
-    });
+      el.style.scrollMarginTop = '120px'
+    })
 
     // ====== IntersectionObserver ======
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
 
         if (visible.length > 0) {
-          setActiveId((visible[0].target as HTMLElement).id);
+          setActiveId((visible[0].target as HTMLElement).id)
         }
       },
-      { rootMargin: '-100px 0px -70% 0px', threshold: 0 }
-    );
+      { rootMargin: '-100px 0px -70% 0px', threshold: 0 },
+    )
 
-    usable.forEach((el) => observer.observe(el));
+    usable.forEach((el) => observer.observe(el))
 
-    return () => observer.disconnect();
-  }, [headings, postId]);
+    return () => observer.disconnect()
+  }, [headings, postId])
 
   // ====== کلیک روی هدینگ ======
   const handleClick = (id: string) => {
-    const el = document.getElementById(id);
+    const el = document.getElementById(id)
     if (el) {
       window.scrollTo({
         top: el.getBoundingClientRect().top + window.scrollY - 120,
         behavior: 'smooth',
-      });
-      setActiveId(id);
-      setIsOpen(false);
-      setClose(true);
+      })
+      setActiveId(id)
+      setIsOpen(false)
+      setClose(true)
     }
-  };
+  }
 
-  if (headings.length === 0) return null;
+  if (headings.length === 0) return null
 
   return (
     <div>
@@ -130,7 +119,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
         </div>
       </Offcanvas>
     </div>
-  );
-};
+  )
+}
 
-export default TableOfContents;
+export default TableOfContents

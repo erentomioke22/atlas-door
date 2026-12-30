@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState } from 'react'
@@ -23,16 +22,8 @@ const emptyAddress = {
   country: 'IR',
 }
 
-export function AddressSelector({
-  selectedAddressID,
-  onSelect,
-}: Props) {
-  const {
-    addresses,
-    createAddress,
-    updateAddress,
-    isLoading,
-  } = useAddresses()
+export function AddressSelector({ selectedAddressID, onSelect }: Props) {
+  const { addresses, createAddress, updateAddress, isLoading } = useAddresses()
 
   const [showForm, setShowForm] = useState(false)
   const [editingID, setEditingID] = useState<number | null>(null)
@@ -64,10 +55,7 @@ export function AddressSelector({
     setError('')
   }
 
-  const handleChange = (
-    field: keyof typeof emptyAddress,
-    value: string,
-  ) => {
+  const handleChange = (field: keyof typeof emptyAddress, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -105,15 +93,11 @@ export function AddressSelector({
           onSelect(created as Address)
         }
       }
-    
+
       setShowForm(false)
       setEditingID(null)
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'ذخیره آدرس انجام نشد.',
-      )
+      setError(err instanceof Error ? err.message : 'ذخیره آدرس انجام نشد.')
     }
   }
 
@@ -137,9 +121,7 @@ export function AddressSelector({
           <div
             key={address.id}
             className={`rounded-xl border p-4 ${
-              selectedAddressID === address.id
-                ? 'border-teal-600 bg-teal-50/50'
-                : 'border-gray-200'
+              selectedAddressID === address.id ? 'border-teal-600 bg-teal-50/50' : 'border-gray-200'
             }`}
           >
             <label className="flex cursor-pointer items-start gap-3">
@@ -152,9 +134,7 @@ export function AddressSelector({
               />
 
               <span className="flex-1">
-                <span className="block font-semibold">
-                  {address.title || 'آدرس'}
-                </span>
+                <span className="block font-semibold">{address.title || 'آدرس'}</span>
 
                 <span className="mt-1 block text-sm text-gray-600">
                   {address.firstName} {address.lastName}
@@ -168,9 +148,7 @@ export function AddressSelector({
                   کد پستی: {address.postalCode}
                 </span>
 
-                <span className="mt-1 block text-sm text-gray-600">
-                  {address.phone}
-                </span>
+                <span className="mt-1 block text-sm text-gray-600">{address.phone}</span>
               </span>
             </label>
 
@@ -194,13 +172,8 @@ export function AddressSelector({
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-3 rounded-xl border p-4"
-        >
-          <h3 className="font-semibold">
-            {editingID ? 'ویرایش آدرس' : 'ثبت آدرس جدید'}
-          </h3>
+        <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border p-4">
+          <h3 className="font-semibold">{editingID ? 'ویرایش آدرس' : 'ثبت آدرس جدید'}</h3>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(
@@ -229,9 +202,7 @@ export function AddressSelector({
             <span className="text-sm">نشانی</span>
             <textarea
               value={form.addressLine1}
-              onChange={(e) =>
-                handleChange('addressLine1', e.target.value)
-              }
+              onChange={(e) => handleChange('addressLine1', e.target.value)}
               rows={3}
               className="w-full rounded-lg border px-3 py-2"
             />
@@ -241,16 +212,12 @@ export function AddressSelector({
             <span className="text-sm">نشانی تکمیلی (اختیاری)</span>
             <input
               value={form.addressLine2}
-              onChange={(e) =>
-                handleChange('addressLine2', e.target.value)
-              }
+              onChange={(e) => handleChange('addressLine2', e.target.value)}
               className="w-full rounded-lg border px-3 py-2"
             />
           </label>
 
-          {error && (
-            <p className="text-sm text-red-600">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
           <div className="flex gap-2">
             <button

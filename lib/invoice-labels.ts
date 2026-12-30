@@ -16,8 +16,6 @@ export const contractTypeLabels: Record<string, string> = {
   consignment: 'قرارداد امانی',
 }
 
-export const getInvoiceTitle = (type?: string) =>
-  invoiceTypeLabels[type || 'sale'] || 'فاکتور فروش'
+export const getInvoiceTitle = (type?: string) => invoiceTypeLabels[type || 'sale'] || 'فاکتور فروش'
 
-export const getContractTitle = (type?: string) =>
-  contractTypeLabels[type || 'sale'] || 'قرارداد'
+export const getContractTitle = (type?: string) => contractTypeLabels[type || 'sale'] || 'قرارداد'

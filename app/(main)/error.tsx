@@ -1,10 +1,10 @@
-"use client";
+'use client'
 
-import React from 'react';
+import React from 'react'
 
 interface ErrorProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: Error & { digest?: string }
+  reset: () => void
 }
 
 const Error = ({ error, reset }: ErrorProps) => {
@@ -28,7 +28,7 @@ const Error = ({ error, reset }: ErrorProps) => {
         </div>
       </div>
     </main>
-  );
-};
+  )
+}
 
-export default Error;
+export default Error

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import NextImage, { type ImageLoader } from 'next/image'
-import { FaCircleExclamation } from "react-icons/fa6";
+import { FaCircleExclamation } from 'react-icons/fa6'
 
 const imageLoader: ImageLoader = ({ src, width, quality }) => {
   return `${src}?w=${width}&q=${quality || 75}`
@@ -18,7 +18,7 @@ type ImageComProps = {
   width?: number
   height?: number
   maxWidth?: number | string
-  priority?:boolean
+  priority?: boolean
 }
 
 const ImageCom: React.FC<ImageComProps> = ({
@@ -119,4 +119,4 @@ const ImageCom: React.FC<ImageComProps> = ({
   )
 }
 
-export default ImageCom;
+export default ImageCom

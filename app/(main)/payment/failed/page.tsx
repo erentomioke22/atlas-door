@@ -1,20 +1,20 @@
-"use client";
+'use client'
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import { redirect } from "next/navigation";
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { redirect } from 'next/navigation'
 
 export default function PaymentFailed() {
-  const router = useRouter();
+  const router = useRouter()
   redirect('/')
-//   useEffect(() => {
-//     toast.error('Payment failed. Please try again.');
-//     // Redirect to orders page after 3 seconds
-//     setTimeout(() => {
-//       router.push('/orders');
-//     }, 3000);
-//   }, [router]);
+  //   useEffect(() => {
+  //     toast.error('Payment failed. Please try again.');
+  //     // Redirect to orders page after 3 seconds
+  //     setTimeout(() => {
+  //       router.push('/orders');
+  //     }, 3000);
+  //   }, [router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">
@@ -36,5 +36,5 @@ export default function PaymentFailed() {
         </button> */}
       </div>
     </div>
-  );
+  )
 }

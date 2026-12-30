@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState, ButtonHTMLAttributes } from 'react'
 import type { EmblaCarouselType } from 'embla-carousel'
-import { FaCaretLeft,FaCaretRight } from "react-icons/fa6";
+import { FaCaretLeft, FaCaretRight } from 'react-icons/fa6'
 
 export const usePrevNextButtons = (emblaApi: EmblaCarouselType | undefined) => {
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true)
@@ -31,7 +31,7 @@ export const usePrevNextButtons = (emblaApi: EmblaCarouselType | undefined) => {
     prevBtnDisabled,
     nextBtnDisabled,
     onPrevButtonClick,
-    onNextButtonClick
+    onNextButtonClick,
   }
 }
 
@@ -46,7 +46,7 @@ export const PrevButton = (props: NavButtonProps) => {
       type="button"
       {...restProps}
     >
-      <FaCaretRight/>
+      <FaCaretRight />
       {children}
     </button>
   )
@@ -61,7 +61,7 @@ export const NextButton = (props: NavButtonProps) => {
       type="button"
       {...restProps}
     >
-      <FaCaretLeft/>
+      <FaCaretLeft />
       {children}
     </button>
   )

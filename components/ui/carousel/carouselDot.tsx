@@ -10,7 +10,7 @@ export const useDotButton = (emblaApi: EmblaCarouselType | undefined) => {
       if (!emblaApi) return
       emblaApi.scrollTo(index)
     },
-    [emblaApi]
+    [emblaApi],
   )
 
   const onInit = useCallback((api: EmblaCarouselType) => {
@@ -31,7 +31,7 @@ export const useDotButton = (emblaApi: EmblaCarouselType | undefined) => {
   return {
     selectedIndexDot,
     scrollSnaps,
-    onDotButtonClick
+    onDotButtonClick,
   }
 }
 

@@ -23,11 +23,15 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, menuStyle, btnSt
         onClick={toggleAccordion}
       >
         <span>{title}</span>
-        <span className={`transform transition-transform duration-300 ${isOpen ? 'rotate-180' : 'rotate-0'} `}>
+        <span
+          className={`transform transition-transform duration-300 ${isOpen ? 'rotate-180' : 'rotate-0'} `}
+        >
           <FaCaretDown />
         </span>
       </button>
-      <div className={`overflow-hidden transition-max-height duration-500 ease-in-out ${isOpen ? 'max-h-96' : 'max-h-0'}`}>
+      <div
+        className={`overflow-hidden transition-max-height duration-500 ease-in-out ${isOpen ? 'max-h-96' : 'max-h-0'}`}
+      >
         <div className={` ${menuStyle}  `}>{children}</div>
       </div>
     </div>

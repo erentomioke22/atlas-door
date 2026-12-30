@@ -17,8 +17,7 @@ export const Tags: CollectionConfig = {
     },
     slugField({
       useAsSlug: 'name',
-      slugify: ({ valueToSlugify }) =>
-        generateSlug(valueToSlugify),
+      slugify: ({ valueToSlugify }) => generateSlug(valueToSlugify),
     }),
   ],
 }

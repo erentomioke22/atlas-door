@@ -617,18 +617,69 @@ export interface Invoice {
  */
 export interface Contract {
   id: number;
-  contractNumber: string;
-  contractType: 'sale' | 'purchase' | 'guarantee' | 'consignment';
+  contractNumber?: string | null;
+  contractType: 'sale_service' | 'sale' | 'service' | 'purchase' | 'consignment' | 'guarantee';
+  status: 'draft' | 'final' | 'cancelled';
+  ourSide: 'supplier' | 'customer';
+  date?: string | null;
+  partyType: 'person' | 'company';
   partyName: string;
+  partyFatherName?: string | null;
+  partyRepresentative?: string | null;
   partyNationalId?: string | null;
   partyEconomicCode?: string | null;
+  partyPostalCode?: string | null;
   partyPhone?: string | null;
   partyAddress?: string | null;
-  contractTerms?: string | null;
-  customerObligations?: string | null;
+  subject?: string | null;
+  projectAddress?: string | null;
+  items?:
+    | {
+        description?: string | null;
+        quantity?: number | null;
+        unit?: string | null;
+        unitPrice?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  discountAmount?: number | null;
+  shippingAmount?: number | null;
+  taxRate?: number | null;
+  taxAmount?: number | null;
+  total?: number | null;
+  installments?:
+    | {
+        title?: string | null;
+        amount?: number | null;
+        dueDate?: string | null;
+        method?: ('cash' | 'card_transfer' | 'pos' | 'bank_transfer' | 'cheque' | 'other') | null;
+        sayadId?: string | null;
+        paid?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  deliveryDays?: number | null;
   warrantyPeriod?: string | null;
+  delayPenalty?: number | null;
+  penaltyCap?: number | null;
+  guaranteeType?: string | null;
   guaranteeAmount?: number | null;
+  arbitrator?: string | null;
+  customerObligations?: string | null;
+  clauses?:
+    | {
+        title?: string | null;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  contractTerms?: string | null;
+  witness1?: string | null;
+  witness2?: string | null;
+  sellerSignature?: (number | null) | Media;
+  customerSignature?: (number | null) | Media;
   relatedInvoice?: (number | null) | Invoice;
+  createdBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1492,16 +1543,67 @@ export interface InvoicesSelect<T extends boolean = true> {
 export interface ContractsSelect<T extends boolean = true> {
   contractNumber?: T;
   contractType?: T;
+  status?: T;
+  ourSide?: T;
+  date?: T;
+  partyType?: T;
   partyName?: T;
+  partyFatherName?: T;
+  partyRepresentative?: T;
   partyNationalId?: T;
   partyEconomicCode?: T;
+  partyPostalCode?: T;
   partyPhone?: T;
   partyAddress?: T;
-  contractTerms?: T;
-  customerObligations?: T;
+  subject?: T;
+  projectAddress?: T;
+  items?:
+    | T
+    | {
+        description?: T;
+        quantity?: T;
+        unit?: T;
+        unitPrice?: T;
+        id?: T;
+      };
+  discountAmount?: T;
+  shippingAmount?: T;
+  taxRate?: T;
+  taxAmount?: T;
+  total?: T;
+  installments?:
+    | T
+    | {
+        title?: T;
+        amount?: T;
+        dueDate?: T;
+        method?: T;
+        sayadId?: T;
+        paid?: T;
+        id?: T;
+      };
+  deliveryDays?: T;
   warrantyPeriod?: T;
+  delayPenalty?: T;
+  penaltyCap?: T;
+  guaranteeType?: T;
   guaranteeAmount?: T;
+  arbitrator?: T;
+  customerObligations?: T;
+  clauses?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  contractTerms?: T;
+  witness1?: T;
+  witness2?: T;
+  sellerSignature?: T;
+  customerSignature?: T;
   relatedInvoice?: T;
+  createdBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

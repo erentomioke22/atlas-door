@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
@@ -44,10 +43,7 @@ function getRemainingTime(endDate: string): RemainingTime | null {
   }
 }
 
-export default function DiscountCountdown({
-  endDate,
-  onExpire,
-}: Props) {
+export default function DiscountCountdown({ endDate, onExpire }: Props) {
   const [remaining, setRemaining] = useState<RemainingTime | null>(null)
 
   // جلوگیری از اجرای چندباره callback
@@ -113,33 +109,23 @@ export default function DiscountCountdown({
 
   return (
     <div className="mt-3 rounded-xl bg-orange-50 dark:bg-orange-950/30 p-3">
-
       <div className="flex items-center gap-2 text-orange-700 dark:text-orange-400 text-xs mb-2">
         <FaRegClock />
         <span>زمان باقی‌مانده تخفیف</span>
       </div>
 
-      <div
-        dir="ltr"
-        className="flex justify-start gap-2 text-center"
-      >
+      <div dir="ltr" className="flex justify-start gap-2 text-center">
         {timeItems.map((item) => (
           <div
             key={item.label}
             className="min-w-12 rounded-lg bg-white dark:bg-neutral-900 px-2 py-2"
           >
-            <p className="font-bold text-sm tabular-nums">
-              {item.value.toLocaleString('fa-IR')}
-            </p>
+            <p className="font-bold text-sm tabular-nums">{item.value.toLocaleString('fa-IR')}</p>
 
-            <p className="text-[10px] text-neutral-500">
-              {item.label}
-            </p>
+            <p className="text-[10px] text-neutral-500">{item.label}</p>
           </div>
         ))}
       </div>
-
     </div>
   )
 }
-

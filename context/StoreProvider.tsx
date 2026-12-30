@@ -7,11 +7,7 @@ const IRR = {
   symbol: 'تومان',
 }
 
-export function StoreProvider({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <EcommerceProvider
       currenciesConfig={{
@@ -43,21 +39,22 @@ export function StoreProvider({
 
         cartsFetchQuery: {
           depth: 4,
-        
+
           populate: {
             users: {
               name: true,
               email: true,
             },
-        
+
             products: {
               title: true,
+              category: true,
               slug: true,
               gallery: true,
               priceInIRR: true,
               inventory: true,
             },
-        
+
             variants: {
               title: true,
               priceInIRR: true,
@@ -70,12 +67,12 @@ export function StoreProvider({
               discountIsActive: true,
               discountedPrice: true,
             },
-        
+
             variantOptions: {
               label: true,
               value: true,
             },
-        
+
             media: {
               filename: true,
               url: true,

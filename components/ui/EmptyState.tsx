@@ -1,10 +1,10 @@
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon } from 'lucide-react'
 
 interface EmptyStateProps {
-  icon: LucideIcon;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
+  icon: LucideIcon
+  title: string
+  description?: string
+  action?: React.ReactNode
 }
 
 export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
@@ -17,5 +17,5 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
       {description && <p className="text-sm text-neutral-500 mt-2 max-w-md">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
-  );
+  )
 }

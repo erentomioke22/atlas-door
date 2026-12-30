@@ -1,6 +1,6 @@
-import React from "react";
+import React from 'react'
 
-const LoadingCard : React.FC = () => {
+const LoadingCard: React.FC = () => {
   return (
     <div className="sm:w-64 max-sm:w-full  rounded-3xl">
       <div className="animate-pulse space-y-2 ">
@@ -33,7 +33,7 @@ const LoadingCard : React.FC = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default LoadingCard;
+export default LoadingCard

@@ -1,76 +1,69 @@
-'use client';
+'use client'
 
-import React, { useRef, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import Link from 'next/link';
-import { IoShareOutline } from 'react-icons/io5';
-import { FaArrowLeftLong, FaPhone } from 'react-icons/fa6';
-import { toast } from 'sonner';
-import moment from 'moment-jalaali';
-import ProgressBar from '@/components/ui/progressbar';
-import {Button} from '@/components/ui/button';
-import Comments from '@/components/comments/comments';
-import TableOfContents from '@/components/posts/TocPost';
-import RelatedPosts from '@/components/posts/Connected';
-import { PostFull } from '@/lib/types';
-import {
-  getImageUrl,
-  estimateReadingTimeFromLexical,
-} from '@/lib/payload/richTextHelpers';
+import React, { useRef, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
+import Image from 'next/image'
+import Link from 'next/link'
+import { IoShareOutline } from 'react-icons/io5'
+import { FaArrowLeftLong, FaPhone } from 'react-icons/fa6'
+import { toast } from 'sonner'
+import moment from 'moment-jalaali'
+import ProgressBar from '@/components/ui/progressbar'
+import { Button } from '@/components/ui/button'
+import Comments from '@/components/comments/comments'
+import TableOfContents from '@/components/posts/TocPost'
+import RelatedPosts from '@/components/posts/Connected'
+import { PostFull } from '@/lib/types'
+import { getImageUrl, estimateReadingTimeFromLexical } from '@/lib/payload/richTextHelpers'
 import RichTextRenderer from '@/components/RichText'
-moment.loadPersian({ usePersianDigits: true });
-import type { ServerSession } from '@/lib/get-session';
+moment.loadPersian({ usePersianDigits: true })
+import type { ServerSession } from '@/lib/get-session'
 
 interface PostPageProps {
-  initialPost: PostFull;
-  session: ServerSession;
+  initialPost: PostFull
+  session: ServerSession
 }
 
-export default function PostPage({
-  initialPost: post,
-  session,
-}: PostPageProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+export default function PostPage({ initialPost: post, session }: PostPageProps) {
+  const contentRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
   const readingTime = useMemo(() => {
-    if (post.readingTime) return post.readingTime;
-    return estimateReadingTimeFromLexical(post.content);
-  }, [post.content, post.readingTime]);
+    if (post.readingTime) return post.readingTime
+    return estimateReadingTimeFromLexical(post.content)
+  }, [post.content, post.readingTime])
 
   // ====== اشتراک‌گذاری ======
   const handleShare = async () => {
-    const url = `${process.env.NEXT_PUBLIC_BASE_URL}/posts/${post.slug}`;
+    const url = `${process.env.NEXT_PUBLIC_BASE_URL}/posts/${post.slug}`
     try {
       if (navigator.share) {
         await navigator.share({
           title: post.title,
           text: post.desc || '',
           url,
-        });
+        })
       } else {
-        await navigator.clipboard.writeText(url);
-        toast.success('لینک کپی شد');
+        await navigator.clipboard.writeText(url)
+        toast.success('لینک کپی شد')
       }
     } catch {
       // کاربر لغو کرد
     }
-  };
+  }
 
   // ====== تماس ======
   const handleCall = () => {
-    toast.success('شماره کپی شد');
-    navigator.clipboard.writeText('09901196140');
-  };
+    toast.success('شماره کپی شد')
+    navigator.clipboard.writeText('09901196140')
+  }
 
   const formattedDate = post.createdAt
     ? moment(post.createdAt).locale('fa').fromNow()
-    : 'تاریخ نامعتبر';
+    : 'تاریخ نامعتبر'
 
   // تصاویر
-  const authorImageUrl = getImageUrl(post.author?.image);
-
+  const authorImageUrl = getImageUrl(post.author?.image)
 
   return (
     <>
@@ -78,11 +71,7 @@ export default function PostPage({
 
       <div className="container max-w-4xl lg:max-w-6xl mx-auto px-4 lg:px-6 py-8 mt-16">
         {/* ====== دکمه بازگشت ====== */}
-        <Button
-          variant="back"
-          onClick={() => router.back()}
-          className="mb-6 text-sm flex"
-        >
+        <Button variant="back" onClick={() => router.back()} className="mb-6 text-sm flex">
           بازگشت
           <FaArrowLeftLong className="ml-2 my-auto" />
         </Button>
@@ -103,8 +92,7 @@ export default function PostPage({
                       href={`/posts?tag=${tag.slug}`}
                       className="text-[10px] md:text-[13px] text-neutral-500 dark:text-neutral-400 text-nowrap hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
-                      <span className="text-black dark:text-white">#</span>{' '}
-                      {tag.name}
+                      <span className="text-black dark:text-white">#</span> {tag.name}
                     </Link>
                   ))}
                 </div>
@@ -168,7 +156,7 @@ export default function PostPage({
                 }}
                 session={session}
               />
-              <TableOfContents content={post.content} postId={post?.id} /> 
+              <TableOfContents content={post.content} postId={post?.id} />
             </div>
           </div>
         </header>
@@ -177,11 +165,7 @@ export default function PostPage({
           ref={contentRef}
           className="content wrap-break-word w-full normal-case leading-relaxed md:text-lg max-md:text-sm prose prose-lg dark:prose-invert max-w-none my-12"
         >
-          {post.content ? (
-<RichTextRenderer data={post.content} />
-) : null}
-
-
+          {post.content ? <RichTextRenderer data={post.content} /> : null}
         </article>
 
         {post.relatedPosts && post.relatedPosts.length > 0 && (
@@ -194,8 +178,8 @@ export default function PostPage({
                 محبوب و مرتبط
               </h2>
               <p className="text-md text-neutral-500 dark:text-neutral-300">
-                با دیدن مطالب ما می‌توانید با خدمات و محصولات ما آشنا شوید و
-                نحوه کارکرد و نوع استفاده از آن‌ها را یاد بگیرید
+                با دیدن مطالب ما می‌توانید با خدمات و محصولات ما آشنا شوید و نحوه کارکرد و نوع
+                استفاده از آن‌ها را یاد بگیرید
               </p>
             </div>
 
@@ -204,5 +188,5 @@ export default function PostPage({
         )}
       </div>
     </>
-  );
+  )
 }

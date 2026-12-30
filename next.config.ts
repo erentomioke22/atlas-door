@@ -1,5 +1,5 @@
-import type { NextConfig } from 'next';
-import { withPayload } from '@payloadcms/next/withPayload';
+import type { NextConfig } from 'next'
+import { withPayload } from '@payloadcms/next/withPayload'
 
 const nextConfig: NextConfig = {
   images: {
@@ -8,12 +8,12 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https' as const,
         hostname: '**',
-        port: '',        
-        pathname: '/**', 
+        port: '',
+        pathname: '/**',
       },
     ],
   },
   typedRoutes: true,
-};
+}
 
-export default withPayload(nextConfig);
+export default withPayload(nextConfig)

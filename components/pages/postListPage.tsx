@@ -72,7 +72,6 @@
 //   )
 // }
 
-
 // components/pages/postListPage.tsx
 'use client'
 

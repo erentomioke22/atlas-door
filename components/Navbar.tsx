@@ -1,36 +1,36 @@
-"use client";
+'use client'
 
-import React, { useEffect } from "react";
-import { useState } from "react";
-import Link from "next/link";
-import Darkmode from "./ui/darkmode";
-import { HiMenuAlt4 } from "react-icons/hi";
-import { IoBag, IoClose } from "react-icons/io5";
-import Search from "./search";
-import { usePathname } from "next/navigation";
-import { toast } from "sonner";
-import Offcanvas from "./ui/offcanvas";
-import Profile from "./profile";
-import Notifications from "./notifications";
-import Sign from "./authenticate/sign";
+import React, { useEffect } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import Darkmode from './ui/darkmode'
+import { HiMenuAlt4 } from 'react-icons/hi'
+import { IoBag, IoClose } from 'react-icons/io5'
+import Search from './search'
+import { usePathname } from 'next/navigation'
+import { toast } from 'sonner'
+import Offcanvas from './ui/offcanvas'
+import Profile from './profile'
+import Notifications from './notifications'
+import Sign from './authenticate/sign'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { IoPersonSharp } from "react-icons/io5";
-import type { ServerSession } from '@/lib/get-session';
-import { Button } from "./ui/button";
+import { IoPersonSharp } from 'react-icons/io5'
+import type { ServerSession } from '@/lib/get-session'
+import { Button } from './ui/button'
 // import Dropdown from "./ui/Dropdown";
 
-const Navbar = ({ session }: { session: ServerSession  }) => {
-  const [menu, setMenu] = useState("");
-  const path = usePathname();
-  const url = path.split("/");
-  const [isOnline, setIsOnline] = useState<boolean>(true);
-  const [close, setClose] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+const Navbar = ({ session }: { session: ServerSession }) => {
+  const [menu, setMenu] = useState('')
+  const path = usePathname()
+  const url = path.split('/')
+  const [isOnline, setIsOnline] = useState<boolean>(true)
+  const [close, setClose] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const { cart, isLoading } = useCart()
 
+  const totalItems =
+    cart?.items?.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0) || 0
 
-  const totalItems = cart?.items?.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0) || 0
- 
   // const [scrolled, setScrolled] = useState(false);
 
   // useEffect(() => {
@@ -39,101 +39,94 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
   //   };
   //   window.addEventListener("scroll", handleScroll);
   //   handleScroll(); // برای حالت رفرش در وسط صفحه
-  
+
   //   return () => window.removeEventListener("scroll", handleScroll);
   // }, []);
- 
+
   useEffect(() => {
-    setIsOnline(window.navigator.onLine);
+    setIsOnline(window.navigator.onLine)
     const handleOnlineStatus = () => {
-      setIsOnline(window.navigator.onLine);
-    };
-    window.addEventListener("online", handleOnlineStatus);
-    window.addEventListener("offline", handleOnlineStatus);
+      setIsOnline(window.navigator.onLine)
+    }
+    window.addEventListener('online', handleOnlineStatus)
+    window.addEventListener('offline', handleOnlineStatus)
 
     return () => {
-      window.removeEventListener("online", handleOnlineStatus);
-      window.removeEventListener("offline", handleOnlineStatus);
-    };
-  }, []);
+      window.removeEventListener('online', handleOnlineStatus)
+      window.removeEventListener('offline', handleOnlineStatus)
+    }
+  }, [])
 
   useEffect(() => {
     if (!isOnline) {
-      toast.error("لطفا از اتصال خود به اینترنت مطمئن شوید", {
+      toast.error('لطفا از اتصال خود به اینترنت مطمئن شوید', {
         duration: 30000,
-      });
+      })
     }
-  }, [isOnline]);
+  }, [isOnline])
 
   const items = [
     {
-      id: "1",
-      name: "درب اتوماتیک",
-      href: "/posts/درب-اتوماتیک-چیست؟-انواع،-مزایا-و-نکات-خرید-قیمت-روز",
+      id: '1',
+      name: 'درب اتوماتیک',
+      href: '/posts/درب-اتوماتیک-چیست؟-انواع،-مزایا-و-نکات-خرید-قیمت-روز',
     },
     {
-      id: "2",
-      name: "شیشه سکوریت",
-      href: "/posts/شیشه-سکوریت-چیست؟-مزایا،-کاربردها-و-تفاوت-با-شیشه-معمولی",
+      id: '2',
+      name: 'شیشه سکوریت',
+      href: '/posts/شیشه-سکوریت-چیست؟-مزایا،-کاربردها-و-تفاوت-با-شیشه-معمولی',
     },
     {
-      id: "3",
-      name: "شیشه لمینت",
-      href: "/posts/شیشه-لمینت-انواع،-مزایا،-معایب-و-کاربردها-در-ساختمان-و-خودرو-راهنمای-جامع",
+      id: '3',
+      name: 'شیشه لمینت',
+      href: '/posts/شیشه-لمینت-انواع،-مزایا،-معایب-و-کاربردها-در-ساختمان-و-خودرو-راهنمای-جامع',
     },
     {
-      id: "4",
-      name: "جام بالکن",
-      href: "/posts/شیشه-های-بالکنی-و-شیشه-های-ایمنی-برای-پرتگاه-ها-راهنمای-جامع",
+      id: '4',
+      name: 'جام بالکن',
+      href: '/posts/شیشه-های-بالکنی-و-شیشه-های-ایمنی-برای-پرتگاه-ها-راهنمای-جامع',
     },
     {
-      id: "5",
-      name: "پارتیشن",
-      href: "/posts/پارتیشن-شیشهای-راهنمای-کامل-نصب،-مزایا،-معایب-و-انواع-قیمت-و-طراحی",
+      id: '5',
+      name: 'پارتیشن',
+      href: '/posts/پارتیشن-شیشهای-راهنمای-کامل-نصب،-مزایا،-معایب-و-انواع-قیمت-و-طراحی',
     },
-    { id: "6", name: "مقاله ها", href: "/posts" },
+    { id: '6', name: 'مقاله ها', href: '/posts' },
     // { id: "7", name: "فروشگاه", href: "/products" },
-    { id: "8", name: "درباره ما", href: "/about-us" },
-  ];
+    { id: '8', name: 'درباره ما', href: '/about-us' },
+  ]
 
   return (
     <header className={`  w-full   fixed top-0 z-50`}>
-
       <nav className="flex  md:justify-arround bg-white dark:bg-black  gap-1  justify-between w-full  px-2   xl:px-14 py-2  2xl:max-w-7xl mx-auto">
-      {/* <nav className="flex  md:justify-arround   gap-1  justify-between w-full  px-2   xl:px-14 py-2  2xl:max-w-7xl mx-auto"> */}
+        {/* <nav className="flex  md:justify-arround   gap-1  justify-between w-full  px-2   xl:px-14 py-2  2xl:max-w-7xl mx-auto"> */}
         <div className="flex gap-1 my-auto">
           <Offcanvas
             title={<HiMenuAlt4 />}
             onClose={close}
-            btnStyle={" bg-lcard dark:bg-dcard  text-lg p-2  rounded-lg "}
+            btnStyle={' bg-lcard dark:bg-dcard  text-lg p-2  rounded-lg '}
             // btnStyle={"visible lg:hidden  bg-lcard dark:bg-dcard  text-lg p-2  rounded-lg "}
-            position={"top-0 right-0"}
-            size={
-              "h-screen max-w-full w-96 border-l-2 border-l-lcard dark:border-l-dcard "
-            }
-            openTransition={"translate-x-0"}
-            closeTransition={"translate-x-full"}
+            position={'top-0 right-0'}
+            size={'h-screen max-w-full w-96 border-l-2 border-l-lcard dark:border-l-dcard '}
+            openTransition={'translate-x-0'}
+            closeTransition={'translate-x-full'}
             navbarSetIsOpen={setIsOpen}
           >
             <Button
               onClick={() => {
-                setClose(!close);
-                setMenu("");
+                setClose(!close)
+                setMenu('')
               }}
               type="button"
               title="close button"
               variant="close"
-
             >
               <IoClose />
             </Button>
 
-
             <div
               className={`transition-all   duration-1200  delay-100 ease-in-out w-full px-3 right-0 ${
-                isOpen
-                  ? "opacity-100 translate-x-0  delay-100 "
-                  : "opacity-0 translate-x-full  "
+                isOpen ? 'opacity-100 translate-x-0  delay-100 ' : 'opacity-0 translate-x-full  '
               }`}
             >
               <div className=" flex flex-col space-y-2 w-full">
@@ -143,13 +136,13 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
                       href={item.href as any}
                       key={item.id}
                       onClick={() => {
-                        setClose(!close);
+                        setClose(!close)
                       }}
                       className="text-2xl font-bold   py-2 px-3 hover:bg-lcard hover:dark:bg-dbtn duration-500 rounded-lg  w-full"
                     >
                       {item.name}
                     </Link>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -175,21 +168,19 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
               <div>
                 <Notifications />
               </div>
-
             </>
           )}
 
-          
-              <Link href={`/cart`}>
-        <div className="relative rounded-lg p-2 bg-lcard dark:bg-dcard text-black dark:text-white text-lg">
-          <IoBag className={totalItems > 0 ? "text-redorange animate-wiggle" : ""} />
-          {totalItems > 0 && (
-            <div className="px-1 bg-redorange min-w-4 min-h-4 rounded-full text-center text-white text-[10px] leading-4 absolute -top-2 inset-e-5 text-nowrap">
-              {totalItems}
+          <Link href={`/cart`}>
+            <div className="relative rounded-lg p-2 bg-lcard dark:bg-dcard text-black dark:text-white text-lg">
+              <IoBag className={totalItems > 0 ? 'text-redorange animate-wiggle' : ''} />
+              {totalItems > 0 && (
+                <div className="px-1 bg-redorange min-w-4 min-h-4 rounded-full text-center text-white text-[10px] leading-4 absolute -top-2 inset-e-5 text-nowrap">
+                  {totalItems}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </Link>
+          </Link>
 
           {!session && (
             <div>
@@ -230,7 +221,7 @@ const Navbar = ({ session }: { session: ServerSession  }) => {
   /> */}
       </nav>
     </header>
-  );
-};
+  )
+}
 
-export default Navbar;
+export default Navbar

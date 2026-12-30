@@ -38,7 +38,7 @@ export const Posts: CollectionConfig = {
     {
       name: 'author',
       type: 'relationship',
-      relationTo: 'users',    
+      relationTo: 'users',
     },
     {
       name: 'publishedAt',
@@ -51,8 +51,7 @@ export const Posts: CollectionConfig = {
     },
     slugField({
       useAsSlug: 'title',
-      slugify: ({ valueToSlugify }) =>
-        generateSlug(valueToSlugify),
+      slugify: ({ valueToSlugify }) => generateSlug(valueToSlugify),
     }),
   ],
 }

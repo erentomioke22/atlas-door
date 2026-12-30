@@ -184,8 +184,6 @@
 //   )
 // }
 
-
-
 'use client'
 
 import { useState } from 'react'
@@ -204,9 +202,7 @@ interface Props {
 function toNumericId(id: string | number): number | null {
   const value = Number(id)
 
-  return Number.isSafeInteger(value) && value > 0
-    ? value
-    : null
+  return Number.isSafeInteger(value) && value > 0 ? value : null
 }
 
 export default function AddToCartButton({
@@ -224,20 +220,11 @@ export default function AddToCartButton({
   const numericVariantId = toNumericId(variantId)
 
   const cartItem = cart?.items?.find((item) => {
-    const itemProductId =
-      typeof item.product === 'object'
-        ? item.product?.id
-        : item.product
+    const itemProductId = typeof item.product === 'object' ? item.product?.id : item.product
 
-    const itemVariantId =
-      typeof item.variant === 'object'
-        ? item.variant?.id
-        : item.variant
+    const itemVariantId = typeof item.variant === 'object' ? item.variant?.id : item.variant
 
-    return (
-      Number(itemProductId) === numericProductId &&
-      Number(itemVariantId) === numericVariantId
-    )
+    return Number(itemProductId) === numericProductId && Number(itemVariantId) === numericVariantId
   })
 
   const quantity = Number(cartItem?.quantity ?? 0)
@@ -285,19 +272,10 @@ export default function AddToCartButton({
     <button
       type="button"
       onClick={handleAdd}
-      disabled={
-        unavailable ||
-        busy ||
-        numericProductId === null ||
-        numericVariantId === null
-      }
+      disabled={unavailable || busy || numericProductId === null || numericVariantId === null}
       className={`rounded-xl px-5 py-3 bg-black text-white dark:bg-white dark:text-black disabled:opacity-50 transition ${className}`}
     >
-      {unavailable
-        ? 'ناموجود'
-        : busy
-          ? 'در حال افزودن...'
-          : 'افزودن به سبد خرید'}
+      {unavailable ? 'ناموجود' : busy ? 'در حال افزودن...' : 'افزودن به سبد خرید'}
     </button>
   )
 }

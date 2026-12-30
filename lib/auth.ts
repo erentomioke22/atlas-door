@@ -1,20 +1,17 @@
-import { generateVerificationTemplate,generatePasswordResetTemplate} from "./email-template";
-import { nextCookies } from "better-auth/next-js";
+import { generateVerificationTemplate, generatePasswordResetTemplate } from './email-template'
+import { nextCookies } from 'better-auth/next-js'
 import type { BetterAuthOptions, PayloadAuthOptions } from 'payload-auth/better-auth'
 import { admin, twoFactor } from 'better-auth/plugins'
 import { getPayload } from '@/lib/payload'
-
-
-
 
 export const betterAuthOptions = {
   appName: 'atlas-door',
   baseURL: process.env.BETTER_AUTH_URL,
   trustedOrigins: [
-    "https://atlasdoors.ir",
-    "https://www.atlasdoors.ir",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000"
+    'https://atlasdoors.ir',
+    'https://www.atlasdoors.ir',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
   ],
   session: {
     cookieCache: {
@@ -42,65 +39,62 @@ export const betterAuthOptions = {
   },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false, 
+    requireEmailVerification: false,
     async sendResetPassword({ user, url }) {
-      const payload = await getPayload();
+      const payload = await getPayload()
       await payload.sendEmail({
         to: user.email,
-        subject: "بازنشانی رمز عبور",
-        html: generatePasswordResetTemplate(url, "برای بازنشانی رمز خود روی لینک کلیک کنید")
-      });
+        subject: 'بازنشانی رمز عبور',
+        html: generatePasswordResetTemplate(url, 'برای بازنشانی رمز خود روی لینک کلیک کنید'),
+      })
     },
   },
   emailVerification: {
     sendOnSignUp: true,
     expiresIn: 60 * 60,
     async sendVerificationEmail({ user, url }) {
-      const payload = await getPayload();
+      const payload = await getPayload()
       await payload.sendEmail({
         to: user.email,
-        subject: "تایید آدرس ایمیل",
-        html: generateVerificationTemplate(url, "لطفا ایمیل خود را تایید کنید")
-      });
+        subject: 'تایید آدرس ایمیل',
+        html: generateVerificationTemplate(url, 'لطفا ایمیل خود را تایید کنید'),
+      })
     },
   },
   user: {
     additionalFields: {
       role: {
-        type: "string",
+        type: 'string',
         required: false,
-        defaultValue: "user",
+        defaultValue: 'user',
         input: false,
       },
-  
+
       phone: {
-        type: "string",
+        type: 'string',
         required: false,
       },
-  
+
       // address: {
       //   type: "string",
       //   required: false,
       // },
-  
+
       status: {
-        type: "string",
+        type: 'string',
         required: false,
-        defaultValue: "active",
+        defaultValue: 'active',
         input: false,
       },
-  
+
       displayName: {
-        type: "string",
+        type: 'string',
         required: false,
       },
     },
   },
   plugins: [admin(), twoFactor(), nextCookies()],
 } satisfies BetterAuthOptions
-
-
-
 
 export const payloadAuthOptions = {
   users: {
@@ -109,17 +103,15 @@ export const payloadAuthOptions = {
     adminRoles: ['admin'],
     defaultRole: 'user',
     allowedFields: ['name', 'phone', 'displayName'],
-    
+
     collectionOverrides: ({ collection }) => ({
       ...collection,
       fields: collection.fields.map((field) =>
-        'name' in field && field.name === 'image'
-          ? { ...field, saveToJWT: true }
-          : field
+        'name' in field && field.name === 'image' ? { ...field, saveToJWT: true } : field,
       ),
     }),
 
-     // extendsCollections: {
+    // extendsCollections: {
     //   users: {
     //     fields: [
     //       { name: 'phone', type: 'text' },
@@ -132,5 +124,3 @@ export const payloadAuthOptions = {
   betterAuthOptions,
 } satisfies PayloadAuthOptions
 export type PayloadAuthConfig = typeof payloadAuthOptions
-
-

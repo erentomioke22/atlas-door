@@ -1,56 +1,53 @@
 // components/comments/commentInput.tsx
-"use client";
+'use client'
 
-import React, { useEffect } from "react";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { commentValidation } from "@/lib/validation";
-import {
-  useSubmitCommentMutation,
-  useEditCommentMutation,
-} from "@/lib/comments/hook/mutations";
-import LoadingIcon from "@/components/ui/loading/LoadingIcon";
-import CommentTextArea from "./commentTextArea";
-import { Button } from "../ui/button";
-import { FaCaretLeft, FaCheck } from "react-icons/fa6";
-import { toast } from "sonner";
-import type { ServerSession } from '@/lib/get-session';
-import type { CommentTarget, SortCategory, CommentUser } from "@/lib/types";
+import React, { useEffect } from 'react'
+import { useForm, Controller } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { commentValidation } from '@/lib/validation'
+import { useSubmitCommentMutation, useEditCommentMutation } from '@/lib/comments/hook/mutations'
+import LoadingIcon from '@/components/ui/loading/LoadingIcon'
+import CommentTextArea from './commentTextArea'
+import { Button } from '../ui/button'
+import { FaCaretLeft, FaCheck } from 'react-icons/fa6'
+import { toast } from 'sonner'
+import type { ServerSession } from '@/lib/get-session'
+import type { CommentTarget, SortCategory, CommentUser } from '@/lib/types'
 
 interface CommentInputProps {
-  target: CommentTarget;
-  category: SortCategory;
-  content: string | null;
-  commentId: string | null;
-  placeHolder?: string;
-  btnStyle?: string;
-  setCommentId: (id: string | null) => void;
-  setMessage: (v: string | null) => void;
-  setReplyInfo: (info: { user: CommentUser; content: string } | null) => void;
-  replyInfo?: { user: CommentUser; content: string } | null;
-  session: ServerSession;
+  target: CommentTarget
+  category: SortCategory
+  content: string | null
+  commentId: string | null
+  placeHolder?: string
+  btnStyle?: string
+  setCommentId: (id: string | null) => void
+  setMessage: (v: string | null) => void
+  setReplyInfo: (info: { user: CommentUser; content: string } | null) => void
+  replyInfo?: { user: CommentUser; content: string } | null
+  session: ServerSession
 }
 
 type FormValues = {
-  content: string;
-  userId?: string;
-  parentId?: string | null;
-};
+  content: string
+  userId?: string
+  parentId?: string | null
+}
 
 const CommentInput: React.FC<CommentInputProps> = ({
   target,
   category,
   content,
   commentId,
-  placeHolder = "نظر خود را بنویسید...",
+  placeHolder = 'نظر خود را بنویسید...',
   setCommentId,
   setMessage,
   setReplyInfo,
   replyInfo,
   session,
 }) => {
-  const addMutation = useSubmitCommentMutation(target, category);
-  const editMutation = useEditCommentMutation(target, category);
+  const addMutation = useSubmitCommentMutation(target, category)
+  const editMutation = useEditCommentMutation(target, category)
 
   const {
     handleSubmit,
@@ -60,17 +57,17 @@ const CommentInput: React.FC<CommentInputProps> = ({
     setValue,
   } = useForm<FormValues>({
     resolver: zodResolver(commentValidation) as any,
-    defaultValues: { content: "", userId: session?.user?.id },
-  });
+    defaultValues: { content: '', userId: session?.user?.id },
+  })
 
   useEffect(() => {
-    if (content !== null) setValue("content", content);
-  }, [content, setValue]);
+    if (content !== null) setValue('content', content)
+  }, [content, setValue])
 
   const onSubmit = async (values: FormValues) => {
     if (!session?.user?.id) {
-      toast.error("لطفا وارد حساب کاربری خود شوید");
-      return;
+      toast.error('لطفا وارد حساب کاربری خود شوید')
+      return
     }
 
     if (content) {
@@ -82,13 +79,13 @@ const CommentInput: React.FC<CommentInputProps> = ({
         },
         {
           onSuccess: () => {
-            reset();
-            setCommentId(null);
-            setMessage(null);
-            setReplyInfo(null);
+            reset()
+            setCommentId(null)
+            setMessage(null)
+            setReplyInfo(null)
           },
         },
-      );
+      )
     } else {
       addMutation.mutate(
         {
@@ -102,23 +99,20 @@ const CommentInput: React.FC<CommentInputProps> = ({
         },
         {
           onSuccess: () => {
-            reset();
-            setCommentId(null);
-            setMessage(null);
-            setReplyInfo(null);
+            reset()
+            setCommentId(null)
+            setMessage(null)
+            setReplyInfo(null)
           },
         },
-      );
+      )
     }
-  };
+  }
 
-  const isPending = content ? editMutation.isPending : addMutation.isPending;
+  const isPending = content ? editMutation.isPending : addMutation.isPending
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="grid grid-cols-5 gap-2 w-full items-end"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-5 gap-2 w-full items-end">
       <div className="col-span-4">
         <Controller
           name="content"
@@ -137,12 +131,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
       </div>
 
       <div className="mb-auto">
-        <Button
-          variant="submit"
-          disabled={isPending}
-          type="submit"
-          className="p-3"
-        >
+        <Button variant="submit" disabled={isPending} type="submit" className="p-3">
           {isPending ? (
             <LoadingIcon color="bg-white dark:bg-black" />
           ) : content ? (
@@ -153,7 +142,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
         </Button>
       </div>
     </form>
-  );
-};
+  )
+}
 
-export default CommentInput;
+export default CommentInput

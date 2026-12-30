@@ -4,7 +4,7 @@ import { getComments } from '@/lib/comments/action'
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ targetType: string; targetId: string }> }
+  { params }: { params: Promise<{ targetType: string; targetId: string }> },
 ) {
   try {
     const { targetType, targetId } = await params
@@ -21,9 +21,6 @@ export async function GET(
 
     return NextResponse.json(data)
   } catch (e: any) {
-    return NextResponse.json(
-      { error: e.message || 'Server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: e.message || 'Server error' }, { status: 500 })
   }
 }

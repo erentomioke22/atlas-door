@@ -1,4 +1,3 @@
-
 'use client'
 
 import React, { useState } from 'react'
@@ -32,9 +31,7 @@ export default function ListFilter({
 }: ListFilterProps) {
   const [showAll, setShowAll] = useState(false)
 
-  const visibleItems = showAll
-    ? items
-    : items.slice(0, 8)
+  const visibleItems = showAll ? items : items.slice(0, 8)
 
   if (items.length === 0) {
     return null
@@ -42,9 +39,7 @@ export default function ListFilter({
 
   return (
     <div className="space-y-3">
-
       <div className="flex flex-wrap gap-2">
-
         {/* همه */}
 
         <button
@@ -97,7 +92,6 @@ export default function ListFilter({
             >
               {item.count}
             </span>
-
           </button>
         ))}
 
@@ -108,9 +102,7 @@ export default function ListFilter({
             onClick={() => setShowAll((prev) => !prev)}
             className="px-4 py-2 rounded-full text-sm font-medium bg-transparent border-2 border-lbtn dark:border-dbtn hover:border-black/10 dark:hover:border-white/10 transition-colors"
           >
-            {showAll
-              ? 'نمایش کمتر'
-              : moreLabel(items.length - 8)}
+            {showAll ? 'نمایش کمتر' : moreLabel(items.length - 8)}
           </button>
         )}
 
@@ -127,9 +119,7 @@ export default function ListFilter({
             {currentItem}
           </button>
         )}
-
       </div>
-
     </div>
   )
 }

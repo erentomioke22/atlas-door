@@ -3,11 +3,7 @@ import { getServerSession } from '@/lib/get-session'
 import { getPayload } from '@/lib/payload'
 import { isAdminUser } from '@/lib/auth-utils'
 
-export function canAccessInvoice(
-  invoice: Invoice,
-  userId: string,
-  admin = false,
-): boolean {
+export function canAccessInvoice(invoice: Invoice, userId: string, admin = false): boolean {
   if (admin) return true
 
   const createdBy = invoice.createdBy
@@ -24,10 +20,7 @@ export function isInvoiceAdmin(user: User): boolean {
   return isAdminUser(user)
 }
 
-export function getInvoiceAccessWhere(
-  userId: string,
-  admin: boolean,
-) {
+export function getInvoiceAccessWhere(userId: string, admin: boolean) {
   if (admin) return undefined
 
   return {

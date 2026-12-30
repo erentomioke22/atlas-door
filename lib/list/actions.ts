@@ -66,10 +66,6 @@ export async function loadMorePosts({
   }
 }
 
-
-
-
-
 interface LoadMoreProductsParams {
   filter: string
   page: number
@@ -82,12 +78,7 @@ export async function loadMoreProducts({
   limit,
 }: LoadMoreProductsParams): Promise<LoadMoreResult<ProductLite>> {
   try {
-    if (
-      !Number.isInteger(page) ||
-      !Number.isInteger(limit) ||
-      page < 1 ||
-      limit < 1
-    ) {
+    if (!Number.isInteger(page) || !Number.isInteger(limit) || page < 1 || limit < 1) {
       return {
         items: [],
         hasMore: false,
@@ -151,7 +142,6 @@ export async function loadMoreProducts({
       hasMore: result.hasNextPage,
       totalCount: result.totalDocs,
     }
-
   } catch (error) {
     console.error('loadMoreProducts error:', error)
 

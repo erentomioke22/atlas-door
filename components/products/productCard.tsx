@@ -24,9 +24,7 @@ function getImageUrl(image: any): string | null {
   return null
 }
 
-function getVariants(
-  variants: ProductLite['variants'],
-): ProductVariantLite[] {
+function getVariants(variants: ProductLite['variants']): ProductVariantLite[] {
   if (!variants) return []
 
   if (Array.isArray(variants)) return variants
@@ -46,18 +44,12 @@ function getVariantColors(variants: ProductVariantLite[]) {
   // جلوگیری از نمایش رنگ تکراری
   return colors.filter(
     (color, index, array) =>
-      color.value &&
-      array.findIndex((item) => item.value === color.value) === index,
+      color.value && array.findIndex((item) => item.value === color.value) === index,
   )
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  draft,
-}) => {
-  const link = draft
-    ? `/edit-product/${product.slug}`
-    : `/products/${product.slug}`
+const ProductCard: React.FC<ProductCardProps> = ({ product, draft }) => {
+  const link = draft ? `/edit-product/${product.slug}` : `/products/${product.slug}`
 
   const variants = getVariants(product.variants)
 
@@ -85,12 +77,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const prices = variantPrices.length
     ? variantPrices
     : productPrice > 0
-      ? [{
-          originalPrice: productPrice,
-          finalPrice: productPrice,
-          discountPercent: 0,
-          isDiscountActive: false,
-        }]
+      ? [
+          {
+            originalPrice: productPrice,
+            finalPrice: productPrice,
+            discountPercent: 0,
+            isDiscountActive: false,
+          },
+        ]
       : []
 
   const lowestPrice = prices.length
@@ -101,7 +95,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <div className="sm:w-64 border-2 border-lcard dark:border-dcard rounded-3xl shadow-sm duration-500 max-sm:w-full py-2 space-y-2 px-3 select-none">
-
       <Link href={link as any}>
         {imageUrl && (
           <div className="relative w-full h-36 md:h-40 rounded-3xl">
@@ -119,13 +112,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
       </Link>
 
       <div className="flex mt-2 gap-2 justify-between">
-
         <div className="gap-2">
           {lowestPrice ? (
             <>
-              <h2 className="text-nowrap text-xl">
-                {formatPriceFa(lowestPrice.finalPrice)} تومان
-              </h2>
+              <h2 className="text-nowrap text-xl">{formatPriceFa(lowestPrice.finalPrice)} تومان</h2>
 
               {lowestPrice.isDiscountActive && (
                 <div className="flex items-center gap-1">
@@ -140,9 +130,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
               )}
             </>
           ) : (
-            <h2 className="text-sm text-neutral-500">
-              برای اطلاع از قیمت تماس بگیرید
-            </h2>
+            <h2 className="text-sm text-neutral-500">برای اطلاع از قیمت تماس بگیرید</h2>
           )}
         </div>
 
@@ -158,7 +146,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
             />
           ))}
         </div>
-
       </div>
     </div>
   )

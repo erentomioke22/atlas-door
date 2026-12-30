@@ -10,15 +10,11 @@ type DiscountSiblingData = {
   priceInIRR?: number | null
 }
 
-function getDiscountData(
-  data: unknown,
-): DiscountSiblingData {
+function getDiscountData(data: unknown): DiscountSiblingData {
   return (data ?? {}) as DiscountSiblingData
 }
 
-function validateDiscountDates(
-  data: DiscountSiblingData,
-): true | string {
+function validateDiscountDates(data: DiscountSiblingData): true | string {
   if (!data.discountEnabled) return true
 
   if (!data.discountStartDate) {
@@ -47,10 +43,7 @@ type DiscountValidationContext = {
   siblingData?: unknown
 }
 
-function validateDiscountValue(
-  value: unknown,
-  options: DiscountValidationContext,
-): true | string {
+function validateDiscountValue(value: unknown, options: DiscountValidationContext): true | string {
   const siblingData = getDiscountData(options.siblingData)
 
   if (!siblingData.discountEnabled) return true
@@ -100,7 +93,6 @@ function validateDiscountEndDate(
   })
 }
 
-
 export const discountFields: Field[] = [
   {
     name: 'discountEnabled',
@@ -137,8 +129,7 @@ export const discountFields: Field[] = [
 
     admin: {
       position: 'sidebar',
-      condition: (_, siblingData) =>
-        siblingData?.discountEnabled === true,
+      condition: (_, siblingData) => siblingData?.discountEnabled === true,
       description: 'درصد تخفیف محصول را از ۱ تا ۱۰۰ وارد کنید.',
     },
   },
@@ -156,15 +147,14 @@ export const discountFields: Field[] = [
 
     admin: {
       position: 'sidebar',
-      condition: (_, siblingData) =>
-        siblingData?.discountEnabled === true,
+      condition: (_, siblingData) => siblingData?.discountEnabled === true,
       date: {
         pickerAppearance: 'dayAndTime',
         displayFormat: 'yyyy/MM/dd HH:mm',
       },
     },
 
-    validate: validateDiscountStartDate
+    validate: validateDiscountStartDate,
   },
 
   {
@@ -180,15 +170,14 @@ export const discountFields: Field[] = [
 
     admin: {
       position: 'sidebar',
-      condition: (_, siblingData) =>
-        siblingData?.discountEnabled === true,
+      condition: (_, siblingData) => siblingData?.discountEnabled === true,
       date: {
         pickerAppearance: 'dayAndTime',
         displayFormat: 'yyyy/MM/dd HH:mm',
       },
     },
 
-    validate: validateDiscountEndDate
+    validate: validateDiscountEndDate,
   },
 
   {
@@ -210,10 +199,7 @@ export const discountFields: Field[] = [
           const data = getDiscountData(siblingData)
           const price = Number(data.priceInIRR)
 
-          return calculateDiscount(
-            price,
-            data,
-          ).isDiscountActive
+          return calculateDiscount(price, data).isDiscountActive
         },
       ],
     },
@@ -238,10 +224,7 @@ export const discountFields: Field[] = [
           const data = getDiscountData(siblingData)
           const price = Number(data.priceInIRR)
 
-          return calculateDiscount(
-            price,
-            data,
-          ).discountAmount
+          return calculateDiscount(price, data).discountAmount
         },
       ],
     },
@@ -266,10 +249,7 @@ export const discountFields: Field[] = [
           const data = getDiscountData(siblingData)
           const price = Number(data.priceInIRR)
 
-          return calculateDiscount(
-            price,
-            data,
-          ).discountPercent
+          return calculateDiscount(price, data).discountPercent
         },
       ],
     },
@@ -294,10 +274,7 @@ export const discountFields: Field[] = [
           const data = getDiscountData(siblingData)
           const price = Number(data.priceInIRR)
 
-          return calculateDiscount(
-            price,
-            data,
-          ).finalPrice
+          return calculateDiscount(price, data).finalPrice
         },
       ],
     },

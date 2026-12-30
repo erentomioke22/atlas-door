@@ -2,19 +2,11 @@ import type { PaymentAdapter } from '@payloadcms/plugin-ecommerce/types'
 import type { PayloadRequest } from 'payload'
 import type { Product, Variant } from '@/payload-types'
 
-import {
-  normalizePhone,
-  toEnDigits,
-} from '@/lib/validation'
+import { normalizePhone, toEnDigits } from '@/lib/validation'
 
 import { calculateDiscount } from '@/lib/ecommerce/pricing'
 
-type Relation =
-  | number
-  | string
-  | { id: number | string }
-  | null
-  | undefined
+type Relation = number | string | { id: number | string } | null | undefined
 
 type CartItemLike = {
   product?: Relation
@@ -77,17 +69,13 @@ type CalculatedTransaction = {
 
 function getRelationID(value: Relation): number | null {
   if (typeof value === 'number') {
-    return Number.isSafeInteger(value) && value > 0
-      ? value
-      : null
+    return Number.isSafeInteger(value) && value > 0 ? value : null
   }
 
   if (typeof value === 'string') {
     const id = Number(value)
 
-    return Number.isSafeInteger(id) && id > 0
-      ? id
-      : null
+    return Number.isSafeInteger(id) && id > 0 ? id : null
   }
 
   if (value && typeof value === 'object') {
@@ -99,32 +87,24 @@ function getRelationID(value: Relation): number | null {
 
 function getNumericID(value: unknown): number | null {
   if (typeof value === 'number') {
-    return Number.isSafeInteger(value) && value > 0
-      ? value
-      : null
+    return Number.isSafeInteger(value) && value > 0 ? value : null
   }
 
   if (typeof value === 'string') {
     const id = Number(value)
 
-    return Number.isSafeInteger(id) && id > 0
-      ? id
-      : null
+    return Number.isSafeInteger(id) && id > 0 ? id : null
   }
 
   return null
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : 'خطایی در ثبت سفارش رخ داد.'
+  return error instanceof Error ? error.message : 'خطایی در ثبت سفارش رخ داد.'
 }
 
 function normalizeEmail(value: unknown): string {
-  return typeof value === 'string'
-    ? value.trim().toLowerCase()
-    : ''
+  return typeof value === 'string' ? value.trim().toLowerCase() : ''
 }
 
 function getVariantDiscount(variant: Variant) {
@@ -149,11 +129,7 @@ function validateAddress(address: SafeAddress): void {
     throw new Error('شماره تماس آدرس معتبر نیست.')
   }
 
-  if (
-    !address.addressLine1 ||
-    !address.city ||
-    !address.state
-  ) {
+  if (!address.addressLine1 || !address.city || !address.state) {
     throw new Error('اطلاعات نشانی کامل نیست.')
   }
 
@@ -190,17 +166,10 @@ async function getVerifiedAddress(
   }
 
   // فیلد ارتباط آدرس با کاربر در پروژه: customer_id
-  const addressCustomerID = getRelationID(
-    address.customer as Relation,
-  )
+  const addressCustomerID = getRelationID(address.customer as Relation)
 
-  if (
-    !addressCustomerID ||
-    addressCustomerID !== userID
-  ) {
-    throw new Error(
-      'شما اجازه استفاده از این آدرس را ندارید.',
-    )
+  if (!addressCustomerID || addressCustomerID !== userID) {
+    throw new Error('شما اجازه استفاده از این آدرس را ندارید.')
   }
 
   const safeAddress: SafeAddress = {
@@ -259,20 +228,17 @@ async function calculateTransactionItems(
 
     const quantity = Number(item.quantity)
 
-    if (
-      !Number.isSafeInteger(quantity) ||
-      quantity < 1
-    ) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1) {
       throw new Error('تعداد محصول نامعتبر است.')
     }
 
-    const product = await req.payload.findByID({
+    const product = (await req.payload.findByID({
       collection: 'products',
       id: productID,
       depth: 0,
       overrideAccess: true,
       req,
-    }) as Product
+    })) as Product
 
     if (!product) {
       throw new Error('یکی از محصولات سبد خرید پیدا نشد.')
@@ -282,13 +248,13 @@ async function calculateTransactionItems(
     let variantTitle = ''
 
     if (variantID !== null) {
-      const variant = await req.payload.findByID({
+      const variant = (await req.payload.findByID({
         collection: 'variants',
         id: variantID,
         depth: 0,
         overrideAccess: true,
         req,
-      }) as Variant & { deletedAt?: string | null }
+      })) as Variant & { deletedAt?: string | null }
 
       if (!variant) {
         throw new Error('یکی از واریانت‌های سبد خرید پیدا نشد.')
@@ -298,44 +264,27 @@ async function calculateTransactionItems(
         throw new Error('یکی از واریانت‌های سبد خرید حذف شده است.')
       }
 
-      const actualProductID = getRelationID(
-        variant.product as Relation,
-      )
+      const actualProductID = getRelationID(variant.product as Relation)
 
       if (actualProductID !== productID) {
-        throw new Error(
-          'واریانت انتخاب‌شده متعلق به این محصول نیست.',
-        )
+        throw new Error('واریانت انتخاب‌شده متعلق به این محصول نیست.')
       }
 
       selectedItem = variant
       variantTitle = variant.title || ''
     }
 
-    const originalPrice = Number(
-      selectedItem.priceInIRR ?? 0,
-    )
+    const originalPrice = Number(selectedItem.priceInIRR ?? 0)
 
-    if (
-      !Number.isFinite(originalPrice) ||
-      originalPrice <= 0
-    ) {
-      throw new Error(
-        `قیمت محصول «${product.title || 'محصول'}» معتبر نیست.`,
-      )
+    if (!Number.isFinite(originalPrice) || originalPrice <= 0) {
+      throw new Error(`قیمت محصول «${product.title || 'محصول'}» معتبر نیست.`)
     }
 
     const inventory = selectedItem.inventory
 
     if (
       inventory === 0 ||
-      (
-        typeof inventory === 'number' &&
-        (
-          !Number.isFinite(inventory) ||
-          inventory < quantity
-        )
-      )
+      (typeof inventory === 'number' && (!Number.isFinite(inventory) || inventory < quantity))
     ) {
       throw new Error(
         `موجودی «${variantTitle || product.title || 'محصول'}» کافی نیست. موجودی فعلی: ${inventory}`,
@@ -345,19 +294,14 @@ async function calculateTransactionItems(
     // تخفیف فقط برای واریانت‌ها محاسبه می‌شود.
     const discount = calculateDiscount(
       originalPrice,
-      variantID !== null
-        ? getVariantDiscount(selectedItem as Variant)
-        : {},
+      variantID !== null ? getVariantDiscount(selectedItem as Variant) : {},
     )
 
-    const lineOriginal =
-      discount.originalPrice * quantity
+    const lineOriginal = discount.originalPrice * quantity
 
-    const lineDiscount =
-      discount.discountAmount * quantity
+    const lineDiscount = discount.discountAmount * quantity
 
-    const lineFinal =
-      discount.finalPrice * quantity
+    const lineFinal = discount.finalPrice * quantity
 
     originalTotal += lineOriginal
     discountTotal += lineDiscount
@@ -390,9 +334,7 @@ async function calculateTransactionItems(
     snapshot.push({
       product: productID,
 
-      ...(variantID !== null
-        ? { variant: variantID }
-        : {}),
+      ...(variantID !== null ? { variant: variantID } : {}),
 
       productTitle: product.title || '',
 
@@ -466,22 +408,13 @@ export const codAdapter: PaymentAdapter = {
      Step 1: Create transaction
   ----------------------------------------------------- */
 
-  initiatePayment: async ({
-    data,
-    req,
-    transactionsSlug = 'transactions',
-  }) => {
+  initiatePayment: async ({ data, req, transactionsSlug = 'transactions' }) => {
     try {
-      
-const paymentData = data as typeof data & CODPaymentData
+      const paymentData = data as typeof data & CODPaymentData
 
-const {
-  cart,
-  currency,
-  shippingAddress,
-} = paymentData
+      const { cart, currency, shippingAddress } = paymentData
 
-const addressID = shippingAddress?.id
+      const addressID = shippingAddress?.id
       // req.payload.logger.info({
       //   msg: 'COD payment data debug',
       //   cartID: cart?.id,
@@ -495,20 +428,18 @@ const addressID = shippingAddress?.id
         throw new Error('سبد خرید معتبر نیست.')
       }
 
-      const currentUserID = getRelationID(
-        req.user as Relation,
-      )
-      
+      const currentUserID = getRelationID(req.user as Relation)
+
       if (!currentUserID) {
         throw new Error('برای ثبت سفارش باید وارد شوید.')
       }
-      
+
       const cartID = getNumericID(cart.id)
-      
+
       if (!cartID) {
         throw new Error('شناسه سبد خرید معتبر نیست.')
       }
-      
+
       // سبد خرید را مستقیماً از دیتابیس دریافت می‌کنیم.
       const verifiedCart = await req.payload.findByID({
         collection: 'carts',
@@ -517,28 +448,24 @@ const addressID = shippingAddress?.id
         overrideAccess: true,
         req,
       })
-      
+
       if (!verifiedCart) {
         throw new Error('سبد خرید پیدا نشد.')
       }
-      
+
       // مالکیت را از اطلاعات واقعی دیتابیس بررسی می‌کنیم.
-      const cartCustomerID = getRelationID(
-        verifiedCart.customer as Relation,
-      )
-      
+      const cartCustomerID = getRelationID(verifiedCart.customer as Relation)
+
       if (!cartCustomerID) {
         req.payload.logger.error({
           msg: 'Cart has no customer relation',
           cartID,
           currentUserID,
         })
-      
-        throw new Error(
-          'سبد خرید به حساب کاربری شما متصل نیست. لطفاً صفحه را تازه‌سازی کنید.',
-        )
+
+        throw new Error('سبد خرید به حساب کاربری شما متصل نیست. لطفاً صفحه را تازه‌سازی کنید.')
       }
-      
+
       if (cartCustomerID !== currentUserID) {
         req.payload.logger.error({
           msg: 'Cart ownership mismatch',
@@ -546,7 +473,7 @@ const addressID = shippingAddress?.id
           cartCustomerID,
           currentUserID,
         })
-      
+
         throw new Error('این سبد خرید متعلق به شما نیست.')
       }
 
@@ -566,22 +493,15 @@ const addressID = shippingAddress?.id
       )
 
       // ایمیل از حساب کاربری خوانده می‌شود.
-      const normalizedEmail = normalizeEmail(
-        (req.user as { email?: string | null })?.email,
-      )
+      const normalizedEmail = normalizeEmail((req.user as { email?: string | null })?.email)
 
       if (!normalizedEmail) {
         throw new Error('ایمیل مشتری الزامی است.')
       }
 
-      const cartItems = (
-        verifiedCart.items || []
-      ) as CartItemLike[]
+      const cartItems = (verifiedCart.items || []) as CartItemLike[]
 
-      const calculated = await calculateTransactionItems(
-        req,
-        cartItems,
-      )
+      const calculated = await calculateTransactionItems(req, cartItems)
 
       const transaction = await req.payload.create({
         collection: transactionsSlug as 'transactions',
@@ -616,9 +536,7 @@ const addressID = shippingAddress?.id
           items: calculated.items.map((item) => ({
             product: item.productID,
 
-            ...(item.variantID !== undefined
-              ? { variant: item.variantID }
-              : {}),
+            ...(item.variantID !== undefined ? { variant: item.variantID } : {}),
 
             quantity: item.quantity,
           })),
@@ -650,16 +568,9 @@ const addressID = shippingAddress?.id
      Step 2: Confirm order
   ----------------------------------------------------- */
 
-  confirmOrder: async ({
-    data,
-    finalizeOrder,
-    req,
-    transactionsSlug = 'transactions',
-  }) => {
+  confirmOrder: async ({ data, finalizeOrder, req, transactionsSlug = 'transactions' }) => {
     try {
-      const transactionID = getNumericID(
-        data.transactionID,
-      )
+      const transactionID = getNumericID(data.transactionID)
 
       if (!transactionID) {
         throw new Error('شناسه تراکنش معتبر نیست.')
@@ -685,58 +596,38 @@ const addressID = shippingAddress?.id
         throw new Error('روش پرداخت تراکنش معتبر نیست.')
       }
 
-      const currentUserID = getRelationID(
-        req.user as Relation,
-      )
+      const currentUserID = getRelationID(req.user as Relation)
 
       if (!currentUserID) {
         throw new Error('برای ثبت سفارش باید وارد شوید.')
       }
 
-      const customerID = getRelationID(
-        transaction.customer as Relation,
-      )
+      const customerID = getRelationID(transaction.customer as Relation)
 
-      if (
-        !customerID ||
-        customerID !== currentUserID
-      ) {
-        throw new Error(
-          'شما اجازه ثبت این سفارش را ندارید.',
-        )
+      if (!customerID || customerID !== currentUserID) {
+        throw new Error('شما اجازه ثبت این سفارش را ندارید.')
       }
 
       // آدرس از تراکنش خوانده می‌شود.
-      const codData = transaction.cod as
-        | Record<string, unknown>
-        | null
-        | undefined
+      const codData = transaction.cod as Record<string, unknown> | null | undefined
 
       const storedAddress = codData?.shippingAddress
 
-      if (
-        !storedAddress ||
-        typeof storedAddress !== 'object'
-      ) {
+      if (!storedAddress || typeof storedAddress !== 'object') {
         throw new Error('آدرس ارسال تراکنش معتبر نیست.')
       }
 
-      const shippingAddress =
-        storedAddress as SafeAddress
+      const shippingAddress = storedAddress as SafeAddress
 
       validateAddress(shippingAddress)
 
       // اگر تراکنش قبلاً موفق شده باشد،
       // سفارش قبلی برگردانده می‌شود.
       if (transaction.status === 'succeeded') {
-        const existingOrderID = getRelationID(
-          transaction.order as Relation,
-        )
+        const existingOrderID = getRelationID(transaction.order as Relation)
 
         if (!existingOrderID) {
-          throw new Error(
-            'سفارش نهایی این تراکنش پیدا نشد.',
-          )
+          throw new Error('سفارش نهایی این تراکنش پیدا نشد.')
         }
 
         return {
@@ -749,9 +640,7 @@ const addressID = shippingAddress?.id
       }
 
       if (transaction.status !== 'pending') {
-        throw new Error(
-          'وضعیت تراکنش برای ثبت سفارش معتبر نیست.',
-        )
+        throw new Error('وضعیت تراکنش برای ثبت سفارش معتبر نیست.')
       }
 
       if (!transaction.items?.length) {
@@ -759,14 +648,9 @@ const addressID = shippingAddress?.id
       }
 
       // بررسی مجدد قیمت، تخفیف و موجودی
-      const calculated = await calculateTransactionItems(
-        req,
-        transaction.items as CartItemLike[],
-      )
+      const calculated = await calculateTransactionItems(req, transaction.items as CartItemLike[])
 
-      if (
-        calculated.finalTotal !== Number(transaction.amount)
-      ) {
+      if (calculated.finalTotal !== Number(transaction.amount)) {
         throw new Error(
           'قیمت یا تخفیف محصولات تغییر کرده است. لطفاً سبد خرید را به‌روزرسانی کنید و دوباره سفارش دهید.',
         )
@@ -775,9 +659,7 @@ const addressID = shippingAddress?.id
       const orderItems = calculated.items.map((item) => ({
         product: item.productID,
 
-        ...(item.variantID !== undefined
-          ? { variant: item.variantID }
-          : {}),
+        ...(item.variantID !== undefined ? { variant: item.variantID } : {}),
 
         quantity: item.quantity,
       }))
@@ -813,9 +695,7 @@ const addressID = shippingAddress?.id
       const orderID = getNumericID(order.id)
 
       if (!orderID) {
-        throw new Error(
-          'شناسه سفارش نهایی معتبر نیست.',
-        )
+        throw new Error('شناسه سفارش نهایی معتبر نیست.')
       }
 
       return {

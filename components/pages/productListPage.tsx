@@ -1,4 +1,3 @@
-
 'use client'
 
 import InfiniteList from '@/components/list/infiniteList'
@@ -6,10 +5,7 @@ import ProductCard from '@/components/products/productCard'
 
 import { loadMoreProducts } from '@/lib/list/actions'
 
-import type {
-  ProductLite,
-  CategoryLite,
-} from '@/lib/types'
+import type { ProductLite, CategoryLite } from '@/lib/types'
 
 interface Props {
   initialProducts: ProductLite[]
@@ -30,7 +26,6 @@ export default function ProductsListClient({
 }: Props) {
   return (
     <InfiniteList<ProductLite>
-
       initialItems={initialProducts}
 
       initialFilters={initialCategories.map((category) => ({
@@ -68,15 +63,9 @@ export default function ProductsListClient({
 
       countLabel={(count) => `${count} محصول یافت شد`}
 
-      renderItem={(product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-        />
-      )}
+      renderItem={(product) => <ProductCard key={product.id} product={product} />}
 
       onLoadMore={loadMoreProducts}
-
     />
   )
 }

@@ -1,11 +1,7 @@
-import { createAuthClient } from "better-auth/react";
-import {
-  adminClient,
-  inferAdditionalFields,
-  twoFactorClient,
-} from "better-auth/client/plugins";
+import { createAuthClient } from 'better-auth/react'
+import { adminClient, inferAdditionalFields, twoFactorClient } from 'better-auth/client/plugins'
 // import { betterAuthOptions } from "./auth";
-import { clientAdditionalFields } from "./auth-shared";
+import { clientAdditionalFields } from './auth-shared'
 
 export const authClient = createAuthClient({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -20,6 +16,6 @@ export const authClient = createAuthClient({
   ],
 
   // $InferAuth: betterAuthOptions,
-});
+})
 
-export const { signIn, signUp, signOut, useSession } = authClient;
+export const { signIn, signUp, signOut, useSession } = authClient

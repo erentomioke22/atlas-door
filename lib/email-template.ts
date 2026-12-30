@@ -1,5 +1,5 @@
 // lib/email-templates.ts
-export const generateVerificationTemplate = (link: string,description:string): string =>  `
+export const generateVerificationTemplate = (link: string, description: string): string => `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,9 +74,9 @@ export const generateVerificationTemplate = (link: string,description:string): s
     </div>
 </body>
 </html>
-`;
+`
 
-export const generatePasswordResetTemplate = (link: string,description:string): string => `
+export const generatePasswordResetTemplate = (link: string, description: string): string => `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,8 +150,8 @@ export const generatePasswordResetTemplate = (link: string,description:string): 
     </div>
 </body>
 </html>
-`;
+`
 
 export const generateEmailChangeTemplate = (newEmail: string, url: string): string => `
 // تمپلیت برای تغییر ایمیل
-`;
+`

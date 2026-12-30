@@ -13,7 +13,22 @@ type SelectProps = Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> &
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ title, error, name, className, onChange, onBlur, label, options, placeholder, value, ...props }, ref) => (
+  (
+    {
+      title,
+      error,
+      name,
+      className,
+      onChange,
+      onBlur,
+      label,
+      options,
+      placeholder,
+      value,
+      ...props
+    },
+    ref,
+  ) => (
     <>
       <div className="relative space-y-1">
         {label && <label className="truncate text-wrap text-sm capitalize">{title}</label>}
@@ -35,7 +50,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ))}
         </select>
       </div>
-      <div className={`text-red mt-2 text-[10px] md:text-sm transition-opacity duration-300 ${error ? 'opacity-100' : 'opacity-0'}`}>
+      <div
+        className={`text-red mt-2 text-[10px] md:text-sm transition-opacity duration-300 ${error ? 'opacity-100' : 'opacity-0'}`}
+      >
         {error}
       </div>
     </>

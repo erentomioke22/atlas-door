@@ -16,23 +16,18 @@ interface PageProps {
   params: Promise<{ slug: string }>
 }
 
-const getBaseUrl = () =>
-  process.env.NEXT_PUBLIC_BASE_URL || 'https://www.atlasdoors.ir'
-
-
+const getBaseUrl = () => process.env.NEXT_PUBLIC_BASE_URL || 'https://www.atlasdoors.ir'
 
 function getVariants(product: any): any[] {
   const variants = product.variants
 
   if (!variants) return []
 
-  return Array.isArray(variants) ? variants : variants.docs ?? []
+  return Array.isArray(variants) ? variants : (variants.docs ?? [])
 }
 
 function getProductImage(product: any): string | null {
-  const firstImage = product.gallery?.find(
-    (item: any) => item?.image,
-  )?.image
+  const firstImage = product.gallery?.find((item: any) => item?.image)?.image
 
   if (typeof firstImage === 'string') return firstImage
 
@@ -60,11 +55,8 @@ function getProductPrice(product: any): number {
 
   const productPrice = Number(product.priceInIRR)
 
-  return Number.isFinite(productPrice) && productPrice > 0
-    ? productPrice
-    : 0
+  return Number.isFinite(productPrice) && productPrice > 0 ? productPrice : 0
 }
-
 
 export async function generateStaticParams() {
   try {
@@ -96,10 +88,7 @@ export async function generateStaticParams() {
   }
 }
 
-
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
 
   try {
@@ -121,16 +110,11 @@ export async function generateMetadata({
     const productMeta = (product as any).meta
 
     const title = productMeta?.title || product.title
-    
-    const description =
-      productMeta?.description ||
-      product.desc?.slice(0, 160) ||
-      ''
-    
+
+    const description = productMeta?.description || product.desc?.slice(0, 160) || ''
+
     const image =
-      typeof productMeta?.image === 'object'
-        ? productMeta.image?.url
-        : getProductImage(product)
+      typeof productMeta?.image === 'object' ? productMeta.image?.url : getProductImage(product)
 
     const price = getProductPrice(product)
 
@@ -182,12 +166,13 @@ export async function generateMetadata({
         },
       },
 
-      other: price > 0
-        ? {
-            'product:price:amount': String(price),
-            'product:price:currency': 'IRR',
-          }
-        : {},
+      other:
+        price > 0
+          ? {
+              'product:price:amount': String(price),
+              'product:price:currency': 'IRR',
+            }
+          : {},
     }
   } catch (error) {
     console.error('Error generating product metadata:', error)
@@ -198,19 +183,14 @@ export async function generateMetadata({
   }
 }
 
-
 export default async function Page({ params }: PageProps) {
   const { slug } = await params
 
-  const [product, session] = await Promise.all([
-    getSingleProduct(slug),
-    getServerSession(),
-  ])
+  const [product, session] = await Promise.all([getSingleProduct(slug), getServerSession()])
 
   if (!product) {
     notFound()
   }
-
 
   const baseUrl = getBaseUrl()
   const productUrl = `${baseUrl}/products/${slug}`
@@ -229,34 +209,34 @@ export default async function Page({ params }: PageProps) {
     name: product.title,
     description: product.desc || '',
     sku: String(product.id),
-    image: product.gallery
-      ?.map((item: any) => {
-        const image = item?.image
+    image:
+      product.gallery
+        ?.map((item: any) => {
+          const image = item?.image
 
-        if (typeof image === 'string') return image
+          if (typeof image === 'string') return image
 
-        return typeof image === 'object' ? image?.url : null
-      })
-      .filter(Boolean) ?? [],
+          return typeof image === 'object' ? image?.url : null
+        })
+        .filter(Boolean) ?? [],
     brand: {
       '@type': 'Brand',
       name: 'Atlas Door',
     },
-    offers: productPrice > 0
-      ? {
-          '@type': 'Offer',
-          url: productUrl,
-          priceCurrency: 'IRR',
-          price: productPrice,
-          availability: hasStock
-            ? 'https://schema.org/InStock'
-            : 'https://schema.org/OutOfStock',
-          seller: {
-            '@type': 'Organization',
-            name: 'Atlas Door',
-          },
-        }
-      : undefined,
+    offers:
+      productPrice > 0
+        ? {
+            '@type': 'Offer',
+            url: productUrl,
+            priceCurrency: 'IRR',
+            price: productPrice,
+            availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            seller: {
+              '@type': 'Organization',
+              name: 'Atlas Door',
+            },
+          }
+        : undefined,
   }
 
   const breadcrumbStructuredData = {
@@ -300,10 +280,7 @@ export default async function Page({ params }: PageProps) {
         }}
       />
 
-      <ProductPage
-        initialProduct={product as unknown as ProductFull}
-        session={session}
-      />
+      <ProductPage initialProduct={product as unknown as ProductFull} session={session} />
     </>
   )
 }

@@ -1,4 +1,3 @@
-
 import { formatPriceFa } from '@/lib/utils'
 import { calculateDiscount } from '@/lib/ecommerce/pricing'
 import type { DiscountFields } from '@/lib/ecommerce/pricing'
@@ -8,18 +7,10 @@ interface Props {
   className?: string
 }
 
-export function DiscountPrice({
-  price,
-  discount,
-  className,
-}: Props) {
-  const result = calculateDiscount(
-    price,
-    discount ?? {},
-  )
+export function DiscountPrice({ price, discount, className }: Props) {
+  const result = calculateDiscount(price, discount ?? {})
 
-  const format = (value: number) =>
-    `${formatPriceFa(value)} تومان`
+  const format = (value: number) => `${formatPriceFa(value)} تومان`
 
   if (result.isDiscountActive) {
     return (
@@ -35,9 +26,7 @@ export function DiscountPrice({
             </span>
           </div>
 
-          <span className="text-xl font-bold text-red-600">
-            {format(result.finalPrice)}
-          </span>
+          <span className="text-xl font-bold text-red-600">{format(result.finalPrice)}</span>
         </div>
       </div>
     )
@@ -45,10 +34,7 @@ export function DiscountPrice({
 
   return (
     <div className={className}>
-      <span className="text-xl font-bold">
-        {format(price)}
-      </span>
+      <span className="text-xl font-bold">{format(price)}</span>
     </div>
   )
 }
-

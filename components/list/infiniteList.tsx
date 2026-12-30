@@ -70,61 +70,54 @@ export default function InfiniteList<T extends { id: string }>({
   const pathname = usePathname()
 
   // ====== React Query ======
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isError,
-    error,
-    refetch,
-  } = useInfiniteQuery({
-    // queryKey شامل فیلتره → تغییر فیلتر = کوئری جدید، بدون ریلود صفحه
-    queryKey: ['infinite-list', listType, filterKey, selectedFilter, loadMoreLimit],
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isError, error, refetch } =
+    useInfiniteQuery({
+      // queryKey شامل فیلتره → تغییر فیلتر = کوئری جدید، بدون ریلود صفحه
+      queryKey: ['infinite-list', listType, filterKey, selectedFilter, loadMoreLimit],
 
-    initialPageParam: 1,
+      initialPageParam: 1,
 
-    queryFn: async ({ pageParam }) => {
-      // صفحه ۱ از initialData میاد، پس فقط صفحات >= ۲ fetch می‌شن
-      return onLoadMore({
-        filter: selectedFilter,
-        page: pageParam,
-        limit: loadMoreLimit,
-      })
-    },
+      queryFn: async ({ pageParam }) => {
+        // صفحه ۱ از initialData میاد، پس فقط صفحات >= ۲ fetch می‌شن
+        return onLoadMore({
+          filter: selectedFilter,
+          page: pageParam,
+          limit: loadMoreLimit,
+        })
+      },
 
-    initialData: {
-      pages: [
-        {
-          items: initialItems,
-          hasMore: initialItems.length < initialTotalCount,
-          totalCount: initialTotalCount,
-        },
-      ],
-      pageParams: [1],
-    },
+      initialData: {
+        pages: [
+          {
+            items: initialItems,
+            hasMore: initialItems.length < initialTotalCount,
+            totalCount: initialTotalCount,
+          },
+        ],
+        pageParams: [1],
+      },
 
-    getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.hasMore) return undefined
-      // صفحه بعدی = تعداد صفحات فعلی + ۱
-      return allPages.length + 1
-    },
+      getNextPageParam: (lastPage, allPages) => {
+        if (!lastPage.hasMore) return undefined
+        // صفحه بعدی = تعداد صفحات فعلی + ۱
+        return allPages.length + 1
+      },
 
-    // با تغییر فیلتر، initialData جدید باید جایگزین بشه
-    // (چون queryKey عوض شده، React Query خودش دیتای جدید رو از initialData می‌گیره)
+      // با تغییر فیلتر، initialData جدید باید جایگزین بشه
+      // (چون queryKey عوض شده، React Query خودش دیتای جدید رو از initialData می‌گیره)
 
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: 1,
-  })
+      staleTime: 5 * 60 * 1000,
+      gcTime: 30 * 60 * 1000,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      retry: 1,
+    })
 
   // ====== دیتای مسطح‌شده ======
   const items = useMemo(
     () => data?.pages.flatMap((p) => p.items) ?? initialItems,
-    [data, initialItems]
+    [data, initialItems],
   )
 
   // totalCount از آخرین صفحه خونده می‌شه (همیشه از سرور میاد)
@@ -147,7 +140,7 @@ export default function InfiniteList<T extends { id: string }>({
       // scroll: false → صفحه نمی‌پره
       router.push(target, { scroll: false })
     },
-    [selectedFilter, pathname, router, filterKey]
+    [selectedFilter, pathname, router, filterKey],
   )
 
   const clearFilter = useCallback(() => {
@@ -180,9 +173,7 @@ export default function InfiniteList<T extends { id: string }>({
       />
 
       <div className="flex justify-between items-center">
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
-          {countLabel(totalCount)}
-        </p>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">{countLabel(totalCount)}</p>
         {selectedFilter && (
           <button
             onClick={clearFilter}
@@ -200,9 +191,7 @@ export default function InfiniteList<T extends { id: string }>({
             <h3 className="text-xl font-semibold text-neutral-600 dark:text-neutral-400">
               {emptyTitle}
             </h3>
-            <p className="text-neutral-500 dark:text-neutral-500 mt-2">
-              {emptyMessage}
-            </p>
+            <p className="text-neutral-500 dark:text-neutral-500 mt-2">{emptyMessage}</p>
             <button
               onClick={clearFilter}
               className="mt-4 px-6 py-2 bg-black dark:bg-white text-white dark:text-black rounded-full hover:opacity-80 transition-opacity"
@@ -211,9 +200,7 @@ export default function InfiniteList<T extends { id: string }>({
             </button>
           </div>
         ) : (
-          items.map((item) => (
-            <div key={item.id}>{renderItem(item)}</div>
-          ))
+          items.map((item) => <div key={item.id}>{renderItem(item)}</div>)
         )}
       </div>
 
@@ -273,9 +260,18 @@ export default function InfiniteList<T extends { id: string }>({
 
 function Spinner() {
   return (
-    <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <svg
+      className="animate-spin h-5 w-5"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647-2.647z" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647-2.647z"
+      />
     </svg>
   )
 }

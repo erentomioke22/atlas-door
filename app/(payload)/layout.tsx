@@ -5,7 +5,7 @@ import './custom.css'
 
 import config from '@payload-config'
 import {
-//   generatePayloadViewport,
+  //   generatePayloadViewport,
   handleServerFunctions,
   RootLayout,
 } from '@payloadcms/next/layouts'
@@ -32,14 +32,8 @@ const serverFunction: ServerFunctionClient = async function (args) {
 
 export default function Layout({ children }: Args) {
   return (
-    <RootLayout
-      config={config}
-      importMap={importMap}
-      serverFunction={serverFunction}
-    >
+    <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
       {children}
     </RootLayout>
   )
 }
-
-

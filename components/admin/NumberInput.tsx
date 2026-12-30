@@ -26,10 +26,7 @@ const clean = (input: string) =>
 export const formatNumber = (input: string) => {
   const [whole, ...rest] = clean(input).split('.')
   if (!whole && !rest.length) return ''
-  const grouped = (whole.replace(/^0+(?=\d)/, '') || '0').replace(
-    /\B(?=(\d{3})+(?!\d))/g,
-    ',',
-  )
+  const grouped = (whole.replace(/^0+(?=\d)/, '') || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',')
   return rest.length ? `${grouped}.${rest.join('').slice(0, 3)}` : grouped
 }
 
@@ -45,8 +42,7 @@ const fromValue = (value: unknown) =>
 
 export const NumberInput: React.FC<Props> = (props) => {
   const { path, field, suffix } = props
-  const { value, setValue, showError, errorMessage, disabled } =
-    useField<number | null>({ path })
+  const { value, setValue, showError, errorMessage, disabled } = useField<number | null>({ path })
 
   const [text, setText] = useState(() => fromValue(value))
   const inputRef = useRef<HTMLInputElement>(null)
@@ -56,9 +52,7 @@ export const NumberInput: React.FC<Props> = (props) => {
 
   // هماهنگی با تغییرهایی که از بیرون می‌آیند (مثلاً بعد از ذخیره)
   useEffect(() => {
-    setText((current) =>
-      parseNumber(current) === (value ?? null) ? current : fromValue(value),
-    )
+    setText((current) => (parseNumber(current) === (value ?? null) ? current : fromValue(value)))
   }, [value])
 
   // مکان‌نما بعد از اضافه‌شدن ویرگول سر جایش بماند
@@ -111,9 +105,7 @@ export const NumberInput: React.FC<Props> = (props) => {
         {suffix && <span style={{ fontSize: 13 }}>{suffix}</span>}
       </div>
 
-      {showError && (
-        <p style={{ color: '#dc2626', fontSize: 12, marginTop: 4 }}>{errorMessage}</p>
-      )}
+      {showError && <p style={{ color: '#dc2626', fontSize: 12, marginTop: 4 }}>{errorMessage}</p>}
     </div>
   )
 }

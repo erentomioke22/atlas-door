@@ -6,13 +6,31 @@ type TextAreaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
   error?: string
   watch?: string
   className?: string
-  maxLength?:number
-  rows?:number
+  maxLength?: number
+  rows?: number
   spellCheck?: string
 }
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
-  ({ placeholder, title, value , spellCheck , maxLength,rows, error, name, className, onChange, onBlur, label, watch, ...rest }, ref) => (
+  (
+    {
+      placeholder,
+      title,
+      value,
+      spellCheck,
+      maxLength,
+      rows,
+      error,
+      name,
+      className,
+      onChange,
+      onBlur,
+      label,
+      watch,
+      ...rest
+    },
+    ref,
+  ) => (
     <>
       <div className="relative">
         {label && <label className="">{title}</label>}
@@ -30,9 +48,17 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
           {...rest}
         />
         <div className="flex justify-between">
-          <div className={`text-red mt-2 text-[10px] md:text-sm transition-opacity duration-300 ${error ? 'opacity-100' : 'opacity-0'}`}>{error}</div>
+          <div
+            className={`text-red mt-2 text-[10px] md:text-sm transition-opacity duration-300 ${error ? 'opacity-100' : 'opacity-0'}`}
+          >
+            {error}
+          </div>
           {typeof watch === 'string' && (
-            <p className={`${watch?.length >= 200 ? 'text-red ' : 'text-lfont'} text-end  text-[10px]`}>{watch?.length ? watch?.length : '0'}/200</p>
+            <p
+              className={`${watch?.length >= 200 ? 'text-red ' : 'text-lfont'} text-end  text-[10px]`}
+            >
+              {watch?.length ? watch?.length : '0'}/200
+            </p>
           )}
         </div>
       </div>

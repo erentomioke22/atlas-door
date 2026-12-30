@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState } from 'react'
@@ -15,7 +14,6 @@ import Input from '@/components/ui/input'
 import TextArea from '@/components/ui/TextArea'
 import { Button } from '@/components/ui/button'
 import type { Address } from '@/payload-types'
-
 
 // اعتبارسنجی اطلاعات آدرس
 const addressSchema = z.object({
@@ -57,12 +55,7 @@ export default function AddressManager({
   selectedAddressID,
   onSelect,
 }: AddressManagerProps) {
-  const {
-    addresses,
-    createAddress,
-    updateAddress,
-    isLoading,
-  } = useAddresses()
+  const { addresses, createAddress, updateAddress, isLoading } = useAddresses()
 
   const [showForm, setShowForm] = useState(false)
   const [editingID, setEditingID] = useState<Address['id'] | null>(null)
@@ -84,7 +77,7 @@ export default function AddressManager({
       toast.error('حداکثر دو آدرس می‌توانید ثبت کنید.')
       return
     }
-  
+
     setEditingID(null)
     reset(defaultValues)
     setShowForm(true)
@@ -114,17 +107,15 @@ export default function AddressManager({
     try {
       if (editingID !== null) {
         // آدرس قبلی را از لیست پیدا می‌کنیم
-        const existingAddress = addresses?.find(
-          (address) => address.id === editingID,
-        )
-  
+        const existingAddress = addresses?.find((address) => address.id === editingID)
+
         if (!existingAddress) {
           throw new Error('آدرس موردنظر پیدا نشد.')
         }
-  
+
         // ویرایش آدرس
         await updateAddress(editingID, values)
-  
+
         // در حالت Checkout اطلاعات جدید را ارسال می‌کنیم
         if (mode === 'checkout') {
           const updatedAddress: Address = {
@@ -132,35 +123,32 @@ export default function AddressManager({
             ...values,
             country: 'IR',
           }
-  
+
           onSelect?.(updatedAddress)
         }
-  
+
         toast.success('آدرس با موفقیت ویرایش شد.')
       } else {
         if ((addresses?.length ?? 0) >= 2) {
           toast.error('حداکثر دو آدرس می‌توانید ثبت کنید.')
           return
         }
-  
+
         const created = await createAddress(values as Address)
 
         if (mode === 'checkout' && created) {
           onSelect?.(created as Address)
         }
-  
+
         toast.success('آدرس جدید با موفقیت ثبت شد.')
       }
-  
+
       setShowForm(false)
       setEditingID(null)
       reset(defaultValues)
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'ذخیره آدرس انجام نشد.'
-  
+      const message = error instanceof Error ? error.message : 'ذخیره آدرس انجام نشد.'
+
       toast.error(message)
     }
   }
@@ -177,9 +165,7 @@ export default function AddressManager({
         <>
           <div className="text-start">
             <p className="font-semibold">آدرس‌های من</p>
-            <p className="text-xs text-neutral-500">
-              مدیریت آدرس‌های تحویل سفارش
-            </p>
+            <p className="text-xs text-neutral-500">مدیریت آدرس‌های تحویل سفارش</p>
           </div>
           <FaCaretLeft />
         </>
@@ -192,16 +178,11 @@ export default function AddressManager({
       onClose={closeSignal}
     >
       <div className="flex h-full flex-col">
-
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold">
-              {showForm
-                ? editingID !== null
-                  ? 'ویرایش آدرس'
-                  : 'افزودن آدرس'
-                : 'آدرس‌های من'}
+              {showForm ? (editingID !== null ? 'ویرایش آدرس' : 'افزودن آدرس') : 'آدرس‌های من'}
             </h2>
 
             <p className="mt-1 text-xs text-neutral-500">
@@ -231,14 +212,9 @@ export default function AddressManager({
             <div className="h-24 animate-pulse rounded-xl bg-lcard dark:bg-dcard" />
           </div>
         ) : showForm ? (
-
           /* Address Form */
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-1 flex-col"
-          >
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col">
             <div className="flex-1 space-y-4 overflow-y-auto pb-5">
-
               <div>
                 <Input
                   label
@@ -319,7 +295,6 @@ export default function AddressManager({
                 {...register('addressLine2')}
                 error={errors.addressLine2?.message}
               />
-
             </div>
 
             {/* Form Actions */}
@@ -336,23 +311,15 @@ export default function AddressManager({
                     : 'ثبت آدرس'}
               </button>
 
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="rounded-xl border px-5 py-3"
-              >
+              <button type="button" onClick={handleCancel} className="rounded-xl border px-5 py-3">
                 انصراف
               </button>
             </div>
           </form>
-
         ) : (
-
           /* Address List */
           <div className="flex flex-1 flex-col">
-
             <div className="flex-1 space-y-3 overflow-y-auto">
-
               {addresses?.map((address) => (
                 <div
                   key={address.id}
@@ -362,9 +329,7 @@ export default function AddressManager({
                     <div className="flex items-center gap-2">
                       <FaMapMarkerAlt className="" />
 
-                      <h3 className="font-semibold">
-                        {address.title || 'آدرس'}
-                      </h3>
+                      <h3 className="font-semibold">{address.title || 'آدرس'}</h3>
                     </div>
 
                     <button
@@ -388,29 +353,25 @@ export default function AddressManager({
 
                     <p>{address.addressLine1}</p>
 
-                    {address.addressLine2 && (
-                      <p>{address.addressLine2}</p>
-                    )}
+                    {address.addressLine2 && <p>{address.addressLine2}</p>}
 
                     <p>کد پستی: {address.postalCode}</p>
 
                     <p>تلفن: {address.phone}</p>
                   </div>
                   {mode === 'checkout' && (
-  <button
-    type="button"
-    onClick={() => onSelect?.(address)}
-    className={`mt-4 w-full rounded-lg border px-4 py-2 text-sm font-semibold transition ${
-      selectedAddressID === address.id
-        ? 'border-teal-600 bg-teal-50 text-teal-700 dark:bg-teal-950'
-        : 'border-lcard hover:border-teal-600 dark:border-dcard'
-    }`}
-  >
-    {selectedAddressID === address.id
-      ? 'آدرس انتخاب شده'
-      : 'انتخاب این آدرس'}
-  </button>
-)}
+                    <button
+                      type="button"
+                      onClick={() => onSelect?.(address)}
+                      className={`mt-4 w-full rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                        selectedAddressID === address.id
+                          ? 'border-teal-600 bg-teal-50 text-teal-700 dark:bg-teal-950'
+                          : 'border-lcard hover:border-teal-600 dark:border-dcard'
+                      }`}
+                    >
+                      {selectedAddressID === address.id ? 'آدرس انتخاب شده' : 'انتخاب این آدرس'}
+                    </button>
+                  )}
                 </div>
               ))}
 
@@ -418,16 +379,13 @@ export default function AddressManager({
                 <div className="flex flex-col items-center justify-center rounded-xl bg-lcard px-4 py-12 text-center dark:bg-dcard">
                   <FaMapMarkerAlt className="mb-4 text-3xl text-neutral-400" />
 
-                  <p className="font-semibold">
-                    هنوز آدرسی ثبت نکرده‌اید.
-                  </p>
+                  <p className="font-semibold">هنوز آدرسی ثبت نکرده‌اید.</p>
 
                   <p className="mt-2 text-xs text-neutral-500">
                     برای ثبت سفارش ابتدا یک آدرس اضافه کنید.
                   </p>
                 </div>
               )}
-
             </div>
 
             {/* Add Address */}
@@ -448,7 +406,6 @@ export default function AddressManager({
                 </p>
               )}
             </div>
-
           </div>
         )}
       </div>

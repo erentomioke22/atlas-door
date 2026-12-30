@@ -34,14 +34,9 @@ export async function invoicePDFResponse(invoice: any, request: NextRequest) {
     customerSignature: await inlineImage(invoice.customerSignature, request),
   }
 
-  const buffer = await renderToBuffer(
-    React.createElement(InvoicePDF, { data }) as any,
-  )
+  const buffer = await renderToBuffer(React.createElement(InvoicePDF, { data }) as any)
 
-  const name = String(invoice.invoiceNumber || invoice.id).replace(
-    /[^a-zA-Z0-9_-]/g,
-    '-',
-  )
+  const name = String(invoice.invoiceNumber || invoice.id).replace(/[^a-zA-Z0-9_-]/g, '-')
 
   return new NextResponse(new Uint8Array(buffer), {
     headers: {

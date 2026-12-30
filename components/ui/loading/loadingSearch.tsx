@@ -1,6 +1,6 @@
-import React from "react";
+import React from 'react'
 
-const LoadingSearch : React.FC = () => {
+const LoadingSearch: React.FC = () => {
   return (
     <div className="w-full mx-auto   ">
       <div className="animate-pulse space-y-5 ">
@@ -14,7 +14,7 @@ const LoadingSearch : React.FC = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default LoadingSearch;
+export default LoadingSearch

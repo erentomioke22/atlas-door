@@ -4,7 +4,7 @@ import slugify from 'slugify'
 export function generateSlug(title?: string): string {
   // بررسی کنید که مقدار ورودی وجود دارد
   if (!title || typeof title !== 'string') {
-    return ''; // یا یک مقدار پیش‌فرض دیگر
+    return '' // یا یک مقدار پیش‌فرض دیگر
   }
 
   const normalizedTitle = title
